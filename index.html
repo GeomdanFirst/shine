@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리 딸들 매일 공부 루틴</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #FEFCE8;
+      color: #1F2937;
+    }
+    .card-lift {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.12);
+    }
+    .toast-enter {
+      animation: toastSlide 0.25s ease-out;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="w-full bg-white/95 backdrop-blur border-b border-amber-200/80 sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button type="button" onclick="backToHome()" class="flex items-center gap-2.5 text-left min-w-0">
+        <span class="w-9 h-9 shrink-0 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-extrabold text-sm shadow-sm">★</span>
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-[11px] font-bold text-amber-600 leading-tight">WINTER STUDY ROUTINE</p>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight truncate">우리 딸들 매일 공부 루틴</p>
+        </div>
+      </button>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span id="compDdayBadge" class="text-[11px] sm:text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 sm:px-3 py-1.5 rounded-full"></span>
+        <span id="todayBadge" class="text-[11px] sm:text-xs font-semibold text-slate-600 bg-amber-50 border border-amber-200/70 px-2.5 sm:px-3 py-1.5 rounded-full"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- 방학 일정 앵커 배너 (공통) -->
+    <div class="bg-white/90 rounded-2xl border border-amber-200/90 shadow-sm px-4 py-3">
+      <button type="button" onclick="toggleScheduleBar()" class="w-full flex items-center justify-between gap-2 text-left">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">방학 일정</span>
+          <span id="scheduleNoticeText" class="text-xs font-bold text-slate-700">글로벌 보카 대회 2027-02-20(토) · 키리아리 1/11~2/16</span>
+        </div>
+        <span id="scheduleToggleIcon" class="text-xs font-bold text-amber-700 shrink-0">펼치기 ▾</span>
+      </button>
+      <div id="scheduleDetailGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3 mt-3 border-t border-amber-100 text-[11px] sm:text-xs text-slate-700">
+        <div class="bg-amber-50/70 rounded-xl px-3 py-2">
+          <span class="font-extrabold text-amber-900">방학식</span> · 수빈·서하 1/5(화) / 소율 1/8(금)
+        </div>
+        <div class="bg-emerald-50/70 rounded-xl px-3 py-2">
+          <span class="font-extrabold text-emerald-900">실전 시작</span> · 수빈·서하 1/6(수) / 소율 1/11(월)
+        </div>
+        <div class="bg-blue-50/70 rounded-xl px-3 py-2">
+          <span class="font-extrabold text-blue-900">키리아리 (영어독서)</span> · 1/11(월)~2/16(화) 08:50 대기실 · 09:00~10:00
+        </div>
+        <div class="bg-purple-50/70 rounded-xl px-3 py-2">
+          <span class="font-extrabold text-purple-900">설 연휴 (휴식·보충)</span> · 2/6(토)~2/9(화)
+        </div>
+        <div class="sm:col-span-2 bg-rose-50/80 rounded-xl px-3 py-2 flex items-center justify-between">
+          <span><span class="font-extrabold text-rose-900">글로벌 보카 대회</span> · 2027-02-20(토)</span>
+          <span id="scheduleCompDday" class="font-extrabold text-rose-700"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. 이름 선택 홈 화면 -->
+    <section id="homeView" class="space-y-6">
+      <div class="text-center space-y-2 py-2">
+        <span class="inline-block text-xs font-bold text-amber-700 bg-amber-100 border border-amber-200 px-3 py-1 rounded-full">
+          Consistency is key!
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          오늘 공부할 이름을 눌러주세요
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600">
+          날짜에 따라 저절로 넘어가지 않아요. 각 과목에서 <b>[오늘 완료]</b>를 눌렀을 때만 다음 단계로 올라가요!
+        </p>
+      </div>
+
+      <div id="syncStatus" class="text-center text-xs text-slate-500"></div>
+
+      <!-- 세 딸 카드 그리드 -->
+      <div id="daughterGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
+
+      <!-- 홈에서 바로 답지 열기 -->
+      <div class="bg-white/80 border border-amber-200/80 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-center sm:text-left">
+          <p class="text-xs font-extrabold text-slate-800">📚 키리보카 전 단계(1·3·4단계) 셀프 채점 답지 내장 완료</p>
+          <p class="text-[11px] text-slate-500">오프라인에서도 3일치 묶음(Day 1~3 … 28~30) 답지와 예문을 바로 확인할 수 있어요.</p>
+        </div>
+        <button type="button" onclick="openAnswerModal('Stage 4', 1)" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0 transition">
+          답지 바로 보기
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 개인 대시보드 화면 -->
+    <section id="dashboardView" class="hidden space-y-5">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <button type="button" onclick="backToHome()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-amber-50 transition">
+          ← 다른 이름 선택
+        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="dStageBadge" class="text-xs font-extrabold text-slate-800 bg-amber-200/70 px-3 py-1.5 rounded-full"></span>
+          <span id="dStartBadge" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full"></span>
+        </div>
+      </div>
+
+      <!-- 프로필 배너 -->
+      <div id="profileBanner" class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-300/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold text-amber-600">TODAY'S MISSION</p>
+          <h2 id="dNameTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">이름</h2>
+          <p id="dSubInfo" class="text-xs sm:text-sm font-medium text-slate-500 mt-1"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="dPaceBadge" class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full"></span>
+          <span id="dTotalProgressBadge" class="text-xs sm:text-sm font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-full"></span>
+        </div>
+      </div>
+
+      <!-- 동적 기간 안내 배너 (설 연휴 / 방학 전 등) -->
+      <div id="periodAlertBanner" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border"></div>
+
+      <!-- 카드 1: 수학 -->
+      <div id="cardMath" class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-200 shadow-sm space-y-4"></div>
+
+      <!-- 카드 2: 키리보카 -->
+      <div id="cardVoca" class="bg-white rounded-3xl p-5 sm:p-6 border border-orange-200 shadow-sm space-y-4"></div>
+
+      <!-- 카드 3: 국어 (국풀나라샤) -->
+      <div id="cardKorean" class="bg-white rounded-3xl p-5 sm:p-6 border border-violet-200 shadow-sm space-y-4"></div>
+
+      <!-- 카드 4: 영어 (독해 · 펀리딩 · 라이팅) -->
+      <div id="cardEnglish" class="bg-white rounded-3xl p-5 sm:p-6 border border-blue-200 shadow-sm space-y-4"></div>
+
+      <!-- 카드 5: 독서 (영어 독서 + 한국어 독서) -->
+      <div id="cardReading" class="bg-white rounded-3xl p-5 sm:p-6 border border-teal-200 shadow-sm space-y-4"></div>
+
+      <!-- 하단 하루 기록 초기화/홈 버튼 -->
+      <div class="bg-white/80 rounded-2xl p-4 border border-stone-200 flex items-center justify-between gap-3 flex-wrap">
+        <p class="text-[11px] sm:text-xs text-slate-500">
+          💡 진도는 이 기기(브라우저)에 자동 저장되며, 각 과목의 <b>[오늘 완료]</b>를 눌렀을 때만 다음 단계로 올라갑니다.
+        </p>
+        <button type="button" onclick="backToHome()" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition">
+          홈으로 돌아가기
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl toast-enter"></div>
+
+  <!-- 채점용 답지 모달 (내장 DB + 구글 시트 병합) -->
+  <div id="answerModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-amber-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-amber-400 px-5 py-4 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] sm:text-[11px] font-bold text-amber-900">SELF CHECK ANSWER KEY · 내장 원천 DB 연동</p>
+          <h3 id="modalTitle" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">채점용 답지</h3>
+        </div>
+        <button type="button" onclick="closeAnswerModal()" class="w-8 h-8 shrink-0 rounded-full bg-white/85 hover:bg-white text-slate-900 font-extrabold">✕</button>
+      </div>
+
+      <!-- 컨트롤 바: Stage 선택 / 3일치 vs 1일치 / 예문 토글 / 오답 필터 -->
+      <div class="px-4 sm:px-5 py-3 bg-amber-50/70 border-b border-amber-200/80 space-y-2.5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div id="modalStageTabs" class="flex items-center gap-1.5">
+            <button type="button" onclick="switchModalStage('Stage 1')" data-stage="Stage 1" class="modal-stage-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition">1단계 (300)</button>
+            <button type="button" onclick="switchModalStage('Stage 3')" data-stage="Stage 3" class="modal-stage-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition">3단계 (360)</button>
+            <button type="button" onclick="switchModalStage('Stage 4')" data-stage="Stage 4" class="modal-stage-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition">4단계 (449)</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="modalModeBtn" onclick="toggleModalMode()" class="px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 text-[11px] font-extrabold text-amber-900 hover:bg-amber-100 transition">
+              3일치 묶음 보기
+            </button>
+            <button type="button" id="modalSentBtn" onclick="toggleModalSentences()" class="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-[11px] font-bold text-slate-700 hover:bg-stone-100 transition">
+              예문 보기 OFF
+            </button>
+            <button type="button" id="modalStarFilterBtn" onclick="toggleModalStarFilter()" class="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-[11px] font-bold text-slate-700 hover:bg-stone-100 transition">
+              ★ 오답만
+            </button>
+          </div>
+        </div>
+
+        <!-- 3일치 또는 1일치 블록 선택 -->
+        <div id="modalBlockPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-600 bg-stone-50 border border-stone-200 px-3 py-2 rounded-xl">
+          <span>💡 틀린 단어의 <b>☆</b> 버튼을 눌러두면 <b>★ 오답만</b> 모아 최종 재시험할 수 있어요!</span>
+          <span id="modalCountInfo" class="font-extrabold text-slate-800"></span>
+        </div>
+
+        <!-- 예문 영역 -->
+        <div id="modalSentencesWrap" class="hidden space-y-2">
+          <p class="text-xs font-extrabold text-blue-800">📝 해당 Day 대표 예문</p>
+          <div id="modalSentencesList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- 단어 표 -->
+        <div class="border border-stone-200 rounded-2xl overflow-hidden">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead class="bg-stone-100 text-slate-700 text-[11px] sm:text-xs">
+              <tr>
+                <th class="py-2.5 px-2 font-extrabold border-b border-stone-200 w-10 text-center">★</th>
+                <th class="py-2.5 px-2 font-extrabold border-b border-stone-200 w-14 text-center">Day·No</th>
+                <th class="py-2.5 px-3 font-extrabold border-b border-stone-200 w-32 sm:w-40">영단어 (Word)</th>
+                <th class="py-2.5 px-3 font-extrabold border-b border-stone-200">뜻 (Meaning)</th>
+              </tr>
+            </thead>
+            <tbody id="answerTableBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+        <p id="stage4Note" class="hidden text-[11px] text-slate-500 text-right">※ 원본 4단계 시트에 210번 항목이 누락되어 총 449단어가 수록되어 있습니다.</p>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-stone-200 bg-stone-50 flex items-center justify-between gap-2">
+        <span id="modalSourceTag" class="text-[11px] font-medium text-slate-500"></span>
+        <button type="button" onclick="closeAnswerModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">
+          채점 완료 · 창 닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 내장 원천 DB (NEW 교재 기준 키리보카 1·3·4단계 전수 추출)
+    // =========================================================================
+    const BUILTIN_VOCA = {"Stage 1":{"stage":"Stage 1","words_per_day":10,"words":[{"no":1,"day":1,"word":"I","meaning":"나는, 내가(1인칭 단수 대명사 주격)"},{"no":2,"day":1,"word":"am","meaning":"~(이)다, ~(이)가 있다"},{"no":3,"day":1,"word":"a, an","meaning":"하나의~"},{"no":4,"day":1,"word":"boy","meaning":"소년"},{"no":5,"day":1,"word":"big","meaning":"큰"},{"no":6,"day":1,"word":"girl","meaning":"소녀"},{"no":7,"day":1,"word":"sad","meaning":"슬픈"},{"no":8,"day":1,"word":"bad","meaning":"나쁜"},{"no":9,"day":1,"word":"is","meaning":"~(이)다, ~(이)가 있다"},{"no":10,"day":1,"word":"one","meaning":"숫자 1, 하나"},{"no":11,"day":2,"word":"you","meaning":"너(는)/너를, 너에게"},{"no":12,"day":2,"word":"are","meaning":"~(이)다, ~(이)가 있다"},{"no":13,"day":2,"word":"my","meaning":"나의"},{"no":14,"day":2,"word":"friend","meaning":"친구"},{"no":15,"day":2,"word":"good","meaning":"좋은, 착한"},{"no":16,"day":2,"word":"dog","meaning":"개"},{"no":17,"day":2,"word":"bed","meaning":"침대"},{"no":18,"day":2,"word":"and","meaning":"그리고"},{"no":19,"day":2,"word":"yes","meaning":"네, 그래요"},{"no":20,"day":2,"word":"no","meaning":"아니, 안돼/조금의 ...도 없는[아닌]"},{"no":21,"day":3,"word":"this","meaning":"(가까이 있는 단수를 가리켜) 이(사람), 이것"},{"no":22,"day":3,"word":"cat","meaning":"고양이"},{"no":23,"day":3,"word":"fat","meaning":"뚱뚱한"},{"no":24,"day":3,"word":"pen","meaning":"(필기구) 펜"},{"no":25,"day":3,"word":"book","meaning":"책"},{"no":26,"day":3,"word":"bag","meaning":"가방"},{"no":27,"day":3,"word":"look","meaning":"보다 / ~해 보이다"},{"no":28,"day":3,"word":"at","meaning":"~에서"},{"no":29,"day":3,"word":"nice","meaning":"멋진, 친절한"},{"no":30,"day":3,"word":"cool","meaning":"시원한 / 멋진"},{"no":31,"day":4,"word":"that","meaning":"(멀리 있는, 이미 지칭한) 저(사람), 저것"},{"no":32,"day":4,"word":"box","meaning":"상자, 박스/(...와) 권투를 하다"},{"no":33,"day":4,"word":"bus","meaning":"버스"},{"no":34,"day":4,"word":"toy","meaning":"장난감"},{"no":35,"day":4,"word":"sea","meaning":"바다"},{"no":36,"day":4,"word":"me","meaning":"<I의 목적격> 나를/나에게"},{"no":37,"day":4,"word":"happy","meaning":"행복한, 만족한"},{"no":38,"day":4,"word":"cup","meaning":"컵"},{"no":39,"day":4,"word":"up","meaning":"<방향,이동,위치/수준,정도가> 위로, 위에/전부"},{"no":40,"day":4,"word":"leg","meaning":"다리"},{"no":41,"day":5,"word":"he","meaning":"그는, 그가(3인칭 단수 대명사 주격)"},{"no":42,"day":5,"word":"man","meaning":"(어른)남자, 사람"},{"no":43,"day":5,"word":"tall","meaning":"키가 큰, 높은"},{"no":44,"day":5,"word":"wet","meaning":"젖은, 비 오는/적시다"},{"no":45,"day":5,"word":"young","meaning":"어린, 젊은"},{"no":46,"day":5,"word":"woman","meaning":"여자, 여성"},{"no":47,"day":5,"word":"kid","meaning":"아이, 청소년 / 농담하다"},{"no":48,"day":5,"word":"cut","meaning":"자르다,썰다/상처/삭감,감축"},{"no":49,"day":5,"word":"cap","meaning":"야구모자"},{"no":50,"day":5,"word":"cold","meaning":"추운, 차가운 / 감기, 추위"},{"no":51,"day":6,"word":"it","meaning":"<3인칭 단수 대명사 주격·목적격> 그것(은)/ 그것을"},{"no":52,"day":6,"word":"milk","meaning":"우유"},{"no":53,"day":6,"word":"water","meaning":"물(을 주다)"},{"no":54,"day":6,"word":"on","meaning":"...(위)[에][로]/ 쭉, 다시 (계속)"},{"no":55,"day":6,"word":"egg","meaning":"알, 계란"},{"no":56,"day":6,"word":"fish","meaning":"물고기/ 낚시하다"},{"no":57,"day":6,"word":"go","meaning":"가다[다니다], [떠나다]/시도, 차례"},{"no":58,"day":6,"word":"juice","meaning":"(과일·채소)의 즙[주스]/ 즙을 내다"},{"no":59,"day":6,"word":"apple","meaning":"사과"},{"no":60,"day":6,"word":"fruit","meaning":"과일, 열매/ 열매를 맺다"},{"no":61,"day":7,"word":"she","meaning":"<3인칭 단수 대명사 주격>그녀(는)"},{"no":62,"day":7,"word":"mom","meaning":"엄마"},{"no":63,"day":7,"word":"kind","meaning":"친절한, 착한"},{"no":64,"day":7,"word":"baby","meaning":"아기"},{"no":65,"day":7,"word":"dad","meaning":"아빠"},{"no":66,"day":7,"word":"cute","meaning":"귀여운"},{"no":67,"day":7,"word":"your","meaning":"<you의 소유격>너의, 너희(들)의"},{"no":68,"day":7,"word":"foot","meaning":"발 1개/ 맨 아래 부분"},{"no":69,"day":7,"word":"home","meaning":"집[가정](의)/ 집에[으로]"},{"no":70,"day":7,"word":"hat","meaning":"모자"},{"no":71,"day":8,"word":"the","meaning":"(바로)그"},{"no":72,"day":8,"word":"room","meaning":"방, 공간; 여지"},{"no":73,"day":8,"word":"warm","meaning":"따뜻한/따뜻하게/데우다[데워지다]"},{"no":74,"day":8,"word":"door","meaning":"문"},{"no":75,"day":8,"word":"small","meaning":"작은[적은], 어린, 작게"},{"no":76,"day":8,"word":"chair","meaning":"의자"},{"no":77,"day":8,"word":"soft","meaning":"부드러운, 폭신한, 은은한[연한]"},{"no":78,"day":8,"word":"hard","meaning":"어려운[힘든/곤란한]"},{"no":79,"day":8,"word":"yellow","meaning":"노란색(의)"},{"no":80,"day":8,"word":"great","meaning":"정말 좋은, 대단한, 위대한"},{"no":81,"day":9,"word":"hungry","meaning":"배고픈, 굶주린"},{"no":82,"day":9,"word":"now","meaning":"지금[이제](부터)"},{"no":83,"day":9,"word":"ready","meaning":"준비가 된[완성된]/ 준비[대비]시키다"},{"no":84,"day":9,"word":"put","meaning":"놓다 / 넣다"},{"no":85,"day":9,"word":"sure","meaning":"확신하는, 물론 [반드시 - 할일]"},{"no":86,"day":9,"word":"angry","meaning":"화난, 성난"},{"no":87,"day":9,"word":"drink","meaning":"마시다/ 음료"},{"no":88,"day":9,"word":"green","meaning":"녹색(의), 푸른"},{"no":89,"day":9,"word":"two","meaning":"숫자2, 둘"},{"no":90,"day":9,"word":"three","meaning":"숫자 3, 셋"},{"no":91,"day":10,"word":"dry","meaning":"마른, 건조한/ 말리다[마르다]"},{"no":92,"day":10,"word":"lamp","meaning":"램프, 전등"},{"no":93,"day":10,"word":"old","meaning":"나이가 ...인/ 낡은, 늙은"},{"no":94,"day":10,"word":"bread","meaning":"빵"},{"no":95,"day":10,"word":"table","meaning":"식탁"},{"no":96,"day":10,"word":"under","meaning":"~아래에[로], ...미만의"},{"no":97,"day":10,"word":"face","meaning":"얼굴(표정), 표면/ 직면하다 ...을 마주보다[향하다]"},{"no":98,"day":10,"word":"ant","meaning":"개미"},{"no":99,"day":10,"word":"four","meaning":"숫자 4, 넷"},{"no":100,"day":10,"word":"five","meaning":"숫자 5, 다섯"},{"no":101,"day":11,"word":"bird","meaning":"새"},{"no":102,"day":11,"word":"jump","meaning":"뛰어오르다, 급증[급등]하다/뜀질[점프]"},{"no":103,"day":11,"word":"blue","meaning":"파란(색)"},{"no":104,"day":11,"word":"sky","meaning":"하늘"},{"no":105,"day":11,"word":"tree","meaning":"나무"},{"no":106,"day":11,"word":"flower","meaning":"꽃"},{"no":107,"day":11,"word":"in","meaning":"…에[에서/안에]"},{"no":108,"day":11,"word":"fast","meaning":"빠른, 빠르게"},{"no":109,"day":11,"word":"slow","meaning":"느린"},{"no":110,"day":11,"word":"white","meaning":"흰(색)"},{"no":111,"day":12,"word":"we","meaning":"<1인칭 복수 대명사 주격> 우리[저희]가"},{"no":112,"day":12,"word":"student","meaning":"학생"},{"no":113,"day":12,"word":"busy","meaning":"(~하는라) 바쁜, 붐비는"},{"no":114,"day":12,"word":"school","meaning":"학교"},{"no":115,"day":12,"word":"class","meaning":"학급[반], 수업/ 사회의 계층"},{"no":116,"day":12,"word":"teacher","meaning":"선생님"},{"no":117,"day":12,"word":"late","meaning":"늦은, 늦게"},{"no":118,"day":12,"word":"sorry","meaning":"미안한, 안쓰러운, 유감스러운"},{"no":119,"day":12,"word":"six","meaning":"숫자 6, 여섯"},{"no":120,"day":12,"word":"seven","meaning":"숫자 7, 일곱"},{"no":121,"day":13,"word":"cook","meaning":"요리사/ 요리하다"},{"no":122,"day":13,"word":"long","meaning":"긴, 길이[거리]가 ...인/ 오래"},{"no":123,"day":13,"word":"close","meaning":"(문•커튼 등을) 닫다[닫히다/치다] (눈•책•우산 등을) 감다[덮다/접다]"},{"no":124,"day":13,"word":"very","meaning":"아주, 정말/ 바로/ 맨(가장)"},{"no":125,"day":13,"word":"eye","meaning":"눈"},{"no":126,"day":13,"word":"nose","meaning":"코"},{"no":127,"day":13,"word":"mouth","meaning":"입"},{"no":128,"day":13,"word":"head","meaning":"머리/ (특정 방향으로)가다[향하다, 이끌다]"},{"no":129,"day":13,"word":"ear","meaning":"귀"},{"no":130,"day":13,"word":"arm","meaning":"팔"},{"no":131,"day":14,"word":"sweet","meaning":"달콤한 / 다정한"},{"no":132,"day":14,"word":"house","meaning":"집, 주택"},{"no":133,"day":14,"word":"clean","meaning":"깨끗한/ (깨끗이) 닦다, 청소하다"},{"no":134,"day":14,"word":"shirt","meaning":"셔츠"},{"no":135,"day":14,"word":"shoe","meaning":"신발"},{"no":136,"day":14,"word":"wear","meaning":"(옷·모자·장갑·신발·장신구 등을)입고·착용하고 있다/ 복, 착용"},{"no":137,"day":14,"word":"stay","meaning":"계속 있다, 머무르다/ 머무름, 방문"},{"no":138,"day":14,"word":"new","meaning":"새, 새로운"},{"no":139,"day":14,"word":"hard","meaning":"단단한, 굳은, 딱딱한/열심히, 세게, 힘껏"},{"no":140,"day":14,"word":"eight","meaning":"숫자 8, 여덟"},{"no":141,"day":15,"word":"red","meaning":"빨강, 빨간"},{"no":142,"day":15,"word":"car","meaning":"자동차"},{"no":143,"day":15,"word":"call","meaning":"전화하다 /(...라고)부르다[외치다]"},{"no":144,"day":15,"word":"bike","meaning":"자전거"},{"no":145,"day":15,"word":"train","meaning":"기차/ 훈련시키다, 훈련받다"},{"no":146,"day":15,"word":"wait","meaning":"기다리다[대기하다] / 기다림"},{"no":147,"day":15,"word":"park","meaning":"공원"},{"no":148,"day":15,"word":"zoo","meaning":"동물원"},{"no":149,"day":15,"word":"stop","meaning":"멈추다/ 정지, 정류장"},{"no":150,"day":15,"word":"nine","meaning":"숫자 9, 아홉"},{"no":151,"day":16,"word":"have","meaning":"먹다/ 가지고 있다"},{"no":152,"day":16,"word":"money","meaning":"돈"},{"no":153,"day":16,"word":"hi","meaning":"안녕(인사)"},{"no":154,"day":16,"word":"time","meaning":"시간, 때(번)"},{"no":155,"day":16,"word":"some","meaning":"조금[몇몇의/일부의]/어떤 / 약[…정도]"},{"no":156,"day":16,"word":"all","meaning":"모든[전부]/ 완전히"},{"no":157,"day":16,"word":"many","meaning":"많은 (셀 수 있을 때)"},{"no":158,"day":16,"word":"lose","meaning":"지다, 잃다"},{"no":159,"day":16,"word":"win","meaning":"이기다,획득하다"},{"no":160,"day":16,"word":"ten","meaning":"숫자 10, 열"},{"no":161,"day":17,"word":"they","meaning":"<3인칭 복수 대명사 주격> 그들(은)"},{"no":162,"day":17,"word":"bear","meaning":"곰"},{"no":163,"day":17,"word":"stand","meaning":"일어서다/ 참다, 견디다/ 태도"},{"no":164,"day":17,"word":"strong","meaning":"힘이 센, 강한"},{"no":165,"day":17,"word":"lion","meaning":"사자"},{"no":166,"day":17,"word":"tiger","meaning":"호랑이"},{"no":167,"day":17,"word":"cow","meaning":"소"},{"no":168,"day":17,"word":"pig","meaning":"돼지"},{"no":169,"day":17,"word":"horse","meaning":"말"},{"no":170,"day":17,"word":"mouse","meaning":"쥐"},{"no":171,"day":18,"word":"fly","meaning":"날다, 비행하다/ 파리"},{"no":172,"day":18,"word":"high","meaning":"높은, 높게"},{"no":173,"day":18,"word":"sing","meaning":"노래하다"},{"no":174,"day":18,"word":"walk","meaning":"걷다/ 산책"},{"no":175,"day":18,"word":"swim","meaning":"수영(하다)"},{"no":176,"day":18,"word":"bee","meaning":"벌"},{"no":177,"day":18,"word":"moon","meaning":"달"},{"no":178,"day":18,"word":"star","meaning":"별/ (가수·배우·운동선수 등) 스타"},{"no":179,"day":18,"word":"road","meaning":"도로[길]"},{"no":180,"day":18,"word":"run","meaning":"달리다[뛰다]/ 달리기"},{"no":181,"day":19,"word":"sun","meaning":"해, 태양, 햇볕"},{"no":182,"day":19,"word":"every","meaning":"모든(매)"},{"no":183,"day":19,"word":"day","meaning":"날, 하루"},{"no":184,"day":19,"word":"hole","meaning":"구멍, 구덩이"},{"no":185,"day":19,"word":"ink","meaning":"잉크"},{"no":186,"day":19,"word":"bin","meaning":"통, 휴지통 / 버리다"},{"no":187,"day":19,"word":"for","meaning":"...을 위해(하려)"},{"no":188,"day":19,"word":"like","meaning":"좋아하다"},{"no":189,"day":19,"word":"love","meaning":"사랑(하다)"},{"no":190,"day":19,"word":"work","meaning":"일하다(노력하다)/ 일, 직장, 직업"},{"no":191,"day":20,"word":"dinner","meaning":"저녁 식사"},{"no":192,"day":20,"word":"lunch","meaning":"점심 식사"},{"no":193,"day":20,"word":"meat","meaning":"고기"},{"no":194,"day":20,"word":"make","meaning":"만들다"},{"no":195,"day":20,"word":"city","meaning":"시, 도시"},{"no":196,"day":20,"word":"need","meaning":"필요로 하다/ 필요성, 욕구"},{"no":197,"day":20,"word":"come","meaning":"오다"},{"no":198,"day":20,"word":"rice","meaning":"밥, 쌀, 벼"},{"no":199,"day":20,"word":"eat","meaning":"먹다, 식사하다"},{"no":200,"day":20,"word":"thin","meaning":"얇은, 날씬한, (액체가) 묽은"},{"no":201,"day":21,"word":"together","meaning":"함께, 같이, 동시에"},{"no":202,"day":21,"word":"game","meaning":"게임, 놀이, 시합"},{"no":203,"day":21,"word":"play","meaning":"놀다, 경기[시합/게임/놀이]를 하다 / 놀이, 경기(진행)"},{"no":204,"day":21,"word":"mad","meaning":"몹시 화가 난, 미친"},{"no":205,"day":21,"word":"know","meaning":"알다, 깨닫다"},{"no":206,"day":21,"word":"sound","meaning":"소리 / ...처럼 들리다"},{"no":207,"day":21,"word":"voice","meaning":"목소리"},{"no":208,"day":21,"word":"draw","meaning":"그리다/ 당기다"},{"no":209,"day":21,"word":"see","meaning":"보다, 만나다, (보고) 알다"},{"no":210,"day":21,"word":"watch","meaning":"보다/ 감시/ 시계"},{"no":211,"day":22,"word":"loud","meaning":"(소리가) 큰, 시끄러운"},{"no":212,"day":22,"word":"jam","meaning":"잼"},{"no":213,"day":22,"word":"song","meaning":"노래"},{"no":214,"day":22,"word":"get","meaning":"받다, 얻다/ 가져오다/ ...이[가] 되다"},{"no":215,"day":22,"word":"cake","meaning":"케이크, 빵[떡/튀김]"},{"no":216,"day":22,"word":"write","meaning":"(글자·숫자를) 쓰다[작성하다]"},{"no":217,"day":22,"word":"hear","meaning":"듣다, 들리다"},{"no":218,"day":22,"word":"picture","meaning":"그림 / 사진"},{"no":219,"day":22,"word":"music","meaning":"음악"},{"no":220,"day":22,"word":"think","meaning":"생각하다"},{"no":221,"day":23,"word":"study","meaning":"공부[연구](하다)"},{"no":222,"day":23,"word":"learn","meaning":"배우다"},{"no":223,"day":23,"word":"fun","meaning":"재미, 장난/ 재미있는"},{"no":224,"day":23,"word":"story","meaning":"이야기, 줄거리"},{"no":225,"day":23,"word":"candy","meaning":"사탕"},{"no":226,"day":23,"word":"cookie","meaning":"쿠키"},{"no":227,"day":23,"word":"show","meaning":"보여 주다[증명하다] / 공연물, 전시(회)"},{"no":228,"day":23,"word":"find","meaning":"찾다[발견하다]/ ...라고 여기다[생각하다]"},{"no":229,"day":23,"word":"read","meaning":"읽다/ 독서"},{"no":230,"day":23,"word":"far","meaning":"먼, 멀리/ 훨씬"},{"no":231,"day":24,"word":"want","meaning":"원하다, 바라다/ 원하는 [필요한] 것"},{"no":232,"day":24,"word":"town","meaning":"(소)도시/ 시내, 번화가"},{"no":233,"day":24,"word":"tell","meaning":"말하다, (말·글로) 알리다[알다]"},{"no":234,"day":24,"word":"near","meaning":"(시간적·공간적으로/ 사이가) 가까운, 친(밀)한/ 가까이"},{"no":235,"day":24,"word":"tea","meaning":"(마시는) 차"},{"no":236,"day":24,"word":"open","meaning":"(문 등이) 개방된, 펼쳐진/ 열다"},{"no":237,"day":24,"word":"close","meaning":"가까운, 친(밀)한/ 닫다[닫히다]"},{"no":238,"day":24,"word":"push","meaning":"밀다, 누르다/ 밀기"},{"no":239,"day":24,"word":"pull","meaning":"끌다, 당기다, 뽑다/ 끌어[잡아]당기기"},{"no":240,"day":24,"word":"hot","meaning":"더운, 뜨거운/ (맛이) 매운"},{"no":241,"day":25,"word":"give","meaning":"주다, 제공하다"},{"no":242,"day":25,"word":"bring","meaning":"가져오다, 데려오다"},{"no":243,"day":25,"word":"carry","meaning":"들고[데리고] 있다, 나르다[옮기다]"},{"no":244,"day":25,"word":"use","meaning":"사용[이용]하다/ 사용, 이용"},{"no":245,"day":25,"word":"hill","meaning":"언덕, 경사로"},{"no":246,"day":25,"word":"here","meaning":"여기[에/에서/로]/지금, 이 시점[순간]에"},{"no":247,"day":25,"word":"live","meaning":"살다[생존하다], 거주하다"},{"no":248,"day":25,"word":"ask","meaning":"묻다 / 부탁하다"},{"no":249,"day":25,"word":"send","meaning":"보내다[전하다]"},{"no":250,"day":25,"word":"try","meaning":"노력하다, 시도(하다)"},{"no":251,"day":26,"word":"funny","meaning":"우스운, 재미있는, 괴상한"},{"no":252,"day":26,"word":"turn","meaning":"돌다(돌리다)/ 회전, 모퉁이"},{"no":253,"day":26,"word":"move","meaning":"움직이다, 옮기다(이사하다) / 행동, 조치"},{"no":254,"day":26,"word":"so","meaning":"너무, 정말/ 그래서, [...해서]"},{"no":255,"day":26,"word":"pick","meaning":"고르다, 뽑다(과일, 꽃을) 따다, 꺾다"},{"no":256,"day":26,"word":"throw","meaning":"던지다"},{"no":257,"day":26,"word":"touch","meaning":"만지다(건드리다)/ 촉각, 손길"},{"no":258,"day":26,"word":"thank","meaning":"고맙다"},{"no":259,"day":26,"word":"bye","meaning":"안녕(헤어질 때)"},{"no":260,"day":26,"word":"much","meaning":"많이(셀 수 없을 때)"},{"no":261,"day":27,"word":"smile","meaning":"미소(짓다)"},{"no":262,"day":27,"word":"hit","meaning":"치다, 때리다"},{"no":263,"day":27,"word":"keep","meaning":"유지하다"},{"no":264,"day":27,"word":"sit","meaning":"앉다"},{"no":265,"day":27,"word":"there","meaning":"거기에[에서], 그곳에[에서]"},{"no":266,"day":27,"word":"down","meaning":"아래로"},{"no":267,"day":27,"word":"brush","meaning":"닦다/ 빗, (칫)솔"},{"no":268,"day":27,"word":"tooth","meaning":"이, 이빨 1개"},{"no":269,"day":27,"word":"feel","meaning":"느끼다/ 느껴지다"},{"no":270,"day":27,"word":"short","meaning":"키작은 / 짧은"},{"no":271,"day":28,"word":"listen","meaning":"듣다, 귀 기울이다 / 듣기, 경청"},{"no":272,"day":28,"word":"hand","meaning":"손"},{"no":273,"day":28,"word":"smell","meaning":"냄새 맡다"},{"no":274,"day":28,"word":"wash","meaning":"씻다"},{"no":275,"day":28,"word":"hold","meaning":"쥐다(잡다), 들고 있다, 유지하다"},{"no":276,"day":28,"word":"river","meaning":"강"},{"no":277,"day":28,"word":"lake","meaning":"호수"},{"no":278,"day":28,"word":"with","meaning":"...와 함께/ ...을 가진/ ...로, ...을 써서(이용하여)"},{"no":279,"day":28,"word":"cloud","meaning":"구름"},{"no":280,"day":28,"word":"soap","meaning":"비누"},{"no":281,"day":29,"word":"hop","meaning":"깡충 뛰기 / 깡충 뛰다"},{"no":282,"day":29,"word":"help","meaning":"도와주다/ 도움[지원]"},{"no":283,"day":29,"word":"dress","meaning":"원피스"},{"no":284,"day":29,"word":"ride","meaning":"(자전거•스케이트•오토바이 등을) 타다 [몰다] / 길(여정)"},{"no":285,"day":29,"word":"drive","meaning":"운전하다/ 자동차 주행"},{"no":286,"day":29,"word":"climb","meaning":"오르다, 등산하다/ 등산[등반]"},{"no":287,"day":29,"word":"dig","meaning":"(땅•구멍을)파다[캐다]"},{"no":288,"day":29,"word":"hide","meaning":"숨다 / 숨기다"},{"no":289,"day":29,"word":"please","meaning":"제발, 부탁해요"},{"no":290,"day":29,"word":"kick","meaning":"(발로)뻗다[차다]/ 발길질"},{"no":291,"day":30,"word":"catch","meaning":"잡다(받다)/잡기"},{"no":292,"day":30,"word":"ball","meaning":"공, 덩이, 뭉치"},{"no":293,"day":30,"word":"neck","meaning":"목"},{"no":294,"day":30,"word":"take","meaning":"가져가다, 데리고 가다, 잡다"},{"no":295,"day":30,"word":"sell","meaning":"팔다"},{"no":296,"day":30,"word":"buy","meaning":"사다"},{"no":297,"day":30,"word":"do","meaning":"하다"},{"no":298,"day":30,"word":"black","meaning":"검은(색), 어두운(색)"},{"no":299,"day":30,"word":"fine","meaning":"좋은, 괜찮은/잘"},{"no":300,"day":30,"word":"dirty","meaning":"더러운, 지저분한/더럽히다"}],"sentences":[{"day":1,"en":"I am a boy.","ko":"나는 소년이다."},{"day":1,"en":"I am a big boy.","ko":"나는 큰 소년이다."},{"day":2,"en":"You are my friend.","ko":"너는 나의 친구다."},{"day":2,"en":"You are my good friend.","ko":"너는 나의 좋은 친구다."},{"day":3,"en":"This is a cat.","ko":"이것은 고양이다."},{"day":3,"en":"This is a fat cat.","ko":"이것은 뚱뚱한 고양이다."},{"day":4,"en":"That is a box.","ko":"저것은 상자다."},{"day":4,"en":"That is a toy box.","ko":"저것은 장난감 상자다."},{"day":5,"en":"He is a man.","ko":"그는 남자다."},{"day":5,"en":"He is a tall man.","ko":"그는 키가 큰 남자다."},{"day":6,"en":"It is milk.","ko":"그것은 우유다."},{"day":6,"en":"It is cold milk.","ko":"그것은 차가운 우유다."},{"day":7,"en":"She is your baby.","ko":"그녀는 당신의 아기다."},{"day":7,"en":"She is your cute baby.","ko":"그녀는 당신의 귀여운 아기다."},{"day":8,"en":"The room is warm.","ko":"그 방은 따뜻하다."},{"day":8,"en":"The small room is warm.","ko":"그 작은 방은 따뜻하다."},{"day":9,"en":"I am hungry.","ko":"나는 배고프다."},{"day":9,"en":"I am hungry now.","ko":"나는 지금 배고프다."},{"day":10,"en":"It is an ant.","ko":"그것은 한 마리의 개미다."},{"day":10,"en":"It is an old ant.","ko":"그것은 한 마리의 늙은 개미다."},{"day":11,"en":"This is a bird.","ko":"이것은 한 마리의 새다."},{"day":11,"en":"This is a white bird.","ko":"이것은 한 마리의 하얀 새다."},{"day":12,"en":"We are students.","ko":"우리들은 학생이다."},{"day":12,"en":"We are busy students.","ko":"우리들은 바쁜 학생이다."},{"day":13,"en":"Your arms are long.","ko":"당신의 팔들은 길다."},{"day":13,"en":"Your arms are very long.","ko":"당신의 팔들은 매우 길다."},{"day":14,"en":"My house is clean.","ko":"나의 집은 깨끗하다."},{"day":14,"en":"My new house is clean.","ko":"나의 새 집은 깨끗하다."},{"day":15,"en":"The car is here.","ko":"그 자동차가 여기에 있다."},{"day":15,"en":"The red car is here.","ko":"그 빨간 자동차가 여기에 있다."},{"day":16,"en":"I have money.","ko":"나는 돈을 가지고 있다."},{"day":16,"en":"I have some money.","ko":"나는 돈을 조금 가지고 있다."},{"day":17,"en":"They are bears.","ko":"그들은 곰이다."},{"day":17,"en":"They are strong bears.","ko":"그들은 힘센 곰이다."},{"day":18,"en":"Birds fly.","ko":"새들이 난다."},{"day":18,"en":"Birds fly high.","ko":"새들이 높이 난다."},{"day":19,"en":"We work.","ko":"우리는 일한다."},{"day":19,"en":"We work every day.","ko":"우리는 매일 일한다."},{"day":20,"en":"We eat rice.","ko":"우리는 밥을 먹는다."},{"day":20,"en":"We eat rice for dinner.","ko":"우리는 저녁 식사로 밥을 먹는다."},{"day":21,"en":"They play games.","ko":"그들은 게임을 한다."},{"day":21,"en":"They play games together.","ko":"그들은 함께 게임을 한다."},{"day":22,"en":"I hear music.","ko":"나는 음악을 듣는다."},{"day":22,"en":"I hear loud music.","ko":"나는 시끄러운 음악을 듣는다."},{"day":23,"en":"We read a story.","ko":"우리는 이야기 하나를 읽는다."},{"day":23,"en":"We read a fun story.","ko":"우리는 재미있는 이야기 하나를 읽는다."},{"day":24,"en":"I push the door.","ko":"나는 문을 민다."},{"day":24,"en":"I push and pull the door.","ko":"나는 문을 밀고 당긴다."},{"day":25,"en":"We live.","ko":"우리는 산다."},{"day":25,"en":"We live here.","ko":"우리는 여기에서 산다."},{"day":26,"en":"Thank you.","ko":"고맙다."},{"day":26,"en":"Thank you so much.","ko":"정말 고맙다."},{"day":27,"en":"Sit down.","ko":"앉아라."},{"day":27,"en":"Sit down there.","ko":"저기 앉아라."},{"day":28,"en":"Wash your hands.","ko":"너의 손을 씻어라."},{"day":28,"en":"Wash your hands with soap.","ko":"비누로 너의 손을 씻어라."},{"day":29,"en":"Help me.","ko":"나를 도와줘."},{"day":29,"en":"Please help me.","ko":"제발 나를 도와주세요."},{"day":30,"en":"Catch the ball.","ko":"그 공을 잡아라."},{"day":30,"en":"Catch the black ball.","ko":"그 검은 공을 잡아라."}]},"Stage 3":{"stage":"Stage 3","words_per_day":12,"words":[{"no":1,"day":1,"word":"was","meaning":"<am, is의 과거형> ...이었다, 있었다"},{"no":2,"day":1,"word":"last","meaning":"가장 최근의, 지난, 맨 끝[뒤]에, 마지막에"},{"no":3,"day":1,"word":"year","meaning":"년, 해"},{"no":4,"day":1,"word":"real","meaning":"진짜의, 현실적인, 진실된"},{"no":5,"day":1,"word":"really","meaning":"실제로, 진짜로; 아주[정말/꼭]"},{"no":6,"day":1,"word":"ago","meaning":"(얼마의 시간) 전에"},{"no":7,"day":1,"word":"person","meaning":"사람, 개인"},{"no":8,"day":1,"word":"potato","meaning":"감자"},{"no":9,"day":1,"word":"wild","meaning":"야생의, 자연(의), 사나운"},{"no":10,"day":1,"word":"talk","meaning":"말하다/ 이야기, 대화"},{"no":11,"day":1,"word":"hour","meaning":"시간, 시각"},{"no":12,"day":1,"word":"pure","meaning":"순수한[순결한]"},{"no":13,"day":2,"word":"kitten","meaning":"새끼 고양이"},{"no":14,"day":2,"word":"then","meaning":"그때; 그렇다면, 그러더니"},{"no":15,"day":2,"word":"owl","meaning":"부엉이, 올빼미"},{"no":16,"day":2,"word":"duck","meaning":"오리"},{"no":17,"day":2,"word":"club","meaning":"클럽, 동호회; 구단"},{"no":18,"day":2,"word":"team","meaning":"팀[단체], 팀을 짜다"},{"no":19,"day":2,"word":"soup","meaning":"수프"},{"no":20,"day":2,"word":"page","meaning":"쪽, 페이지"},{"no":21,"day":2,"word":"just","meaning":"단지, 방금; 딱[꼭]"},{"no":22,"day":2,"word":"answer","meaning":"답[대답/해답]; 대응 / 대답[대응]하다"},{"no":23,"day":2,"word":"bench","meaning":"벤치"},{"no":24,"day":2,"word":"castle","meaning":"성"},{"no":25,"day":3,"word":"meeting","meaning":"회의, 만남"},{"no":26,"day":3,"word":"month","meaning":"달, 월, 개월"},{"no":27,"day":3,"word":"always","meaning":"항상, 늘, 언제나"},{"no":28,"day":3,"word":"pretty","meaning":"예쁜, 귀여운 / 어느정도, 꽤"},{"no":29,"day":3,"word":"crow","meaning":"까마귀"},{"no":30,"day":3,"word":"past","meaning":"과거(의), 지난날(의)"},{"no":31,"day":3,"word":"salad","meaning":"샐러드"},{"no":32,"day":3,"word":"heavy","meaning":"무거운; 많은[심한]"},{"no":33,"day":3,"word":"light","meaning":"빛, 불, (전)등"},{"no":34,"day":3,"word":"mountain","meaning":"산, 산더미"},{"no":35,"day":3,"word":"third","meaning":"셋째의, 제3의 / 3분의 1"},{"no":36,"day":3,"word":"again","meaning":"한 번 더, 다시"},{"no":37,"day":4,"word":"were","meaning":"...이었다, 있었다"},{"no":38,"day":4,"word":"lucky","meaning":"운이 좋은, 행운의, 다행인"},{"no":39,"day":4,"word":"Monday","meaning":"월요일"},{"no":40,"day":4,"word":"Tuesday","meaning":"화요일"},{"no":41,"day":4,"word":"puppy","meaning":"강아지"},{"no":42,"day":4,"word":"turtle","meaning":"거북이"},{"no":43,"day":4,"word":"mail","meaning":"우편(물), (우편으로) 보내다[부치다]"},{"no":44,"day":4,"word":"simple","meaning":"간단한, 단순한"},{"no":45,"day":4,"word":"fur","meaning":"털, 모피"},{"no":46,"day":4,"word":"on","meaning":"(요일·날짜·때와) …에 / 죽, 다시 (계속)"},{"no":47,"day":4,"word":"grow","meaning":"자라다[크다/기르다/재배하다]"},{"no":48,"day":4,"word":"clock","meaning":"시계"},{"no":49,"day":5,"word":"weren't","meaning":"<were not 축약형> ...가 아니었다, ...가 없었다"},{"no":50,"day":5,"word":"Wednesday","meaning":"수요일"},{"no":51,"day":5,"word":"Thursday","meaning":"목요일"},{"no":52,"day":5,"word":"Friday","meaning":"금요일"},{"no":53,"day":5,"word":"thick","meaning":"두꺼운, 굵은; 걸쭉한, 짙은"},{"no":54,"day":5,"word":"beach","meaning":"해변, 바닷가"},{"no":55,"day":5,"word":"lemon","meaning":"레몬"},{"no":56,"day":5,"word":"drum","meaning":"북, 드럼"},{"no":57,"day":5,"word":"bake","meaning":"굽다"},{"no":58,"day":5,"word":"dream","meaning":"(잠을 자면서·바라는 일을) 꿈(을 꾸다)"},{"no":59,"day":5,"word":"bridge","meaning":"다리, 가교"},{"no":60,"day":5,"word":"plum","meaning":"자두"},{"no":61,"day":6,"word":"wasn't","meaning":"...가 아니었다, ...가 없었다"},{"no":62,"day":6,"word":"yesterday","meaning":"어제, 과거"},{"no":63,"day":6,"word":"feed","meaning":"먹이(를 주다), 먹이다"},{"no":64,"day":6,"word":"orange","meaning":"오렌지 / 오렌지색[주황색]의"},{"no":65,"day":6,"word":"fridge","meaning":"냉장고"},{"no":66,"day":6,"word":"any","meaning":"어떤, 아무 / 전혀, 조금도"},{"no":67,"day":6,"word":"guitar","meaning":"(악기) 기타"},{"no":68,"day":6,"word":"sport","meaning":"스포츠[운동/경기]"},{"no":69,"day":6,"word":"mirror","meaning":"거울 / 비추다, 반영하다"},{"no":70,"day":6,"word":"towel","meaning":"수건, 타월"},{"no":71,"day":6,"word":"hard","meaning":"열심히"},{"no":72,"day":6,"word":"grape","meaning":"포도"},{"no":73,"day":7,"word":"Saturday","meaning":"토요일"},{"no":74,"day":7,"word":"Sunday","meaning":"일요일"},{"no":75,"day":7,"word":"noodle","meaning":"국수"},{"no":76,"day":7,"word":"melon","meaning":"멜론"},{"no":77,"day":7,"word":"number","meaning":"숫자, 번호(를 매기다)"},{"no":78,"day":7,"word":"robot","meaning":"로봇, 자동 기계"},{"no":79,"day":7,"word":"stupid","meaning":"바보 같은, 어리석은"},{"no":80,"day":7,"word":"truck","meaning":"대형 트럭[화물차] / 수레"},{"no":81,"day":7,"word":"wrong","meaning":"틀린, 이상[문제]이 있는 / 잘못, 틀리게"},{"no":82,"day":7,"word":"everyone","meaning":"모든 사람, 모두"},{"no":83,"day":7,"word":"him","meaning":"<3인칭 단수 대명사 목적격> 그를"},{"no":84,"day":7,"word":"from","meaning":"~에서(부터)"},{"no":85,"day":8,"word":"easy","meaning":"쉬운, 편안한"},{"no":86,"day":8,"word":"history","meaning":"역사; 이력"},{"no":87,"day":8,"word":"exam","meaning":"시험, 검사"},{"no":88,"day":8,"word":"perfect","meaning":"완벽한[완전한/온전한]"},{"no":89,"day":8,"word":"okay","meaning":"괜찮은[괜찮게] / 네, 응, 좋아"},{"no":90,"day":8,"word":"date","meaning":"날짜 / 약속, 데이트"},{"no":91,"day":8,"word":"point","meaning":"요점[요소] / 가리키다"},{"no":92,"day":8,"word":"nod","meaning":"(고개를) 끄덕이다 / 끄덕임"},{"no":93,"day":8,"word":"them","meaning":"<3인칭 복수 대명사 목적격> 그들에게[을], 그것들에게[을]"},{"no":94,"day":8,"word":"fill","meaning":"(가득) 채우다[채워지다]"},{"no":95,"day":8,"word":"cafe","meaning":"카페"},{"no":96,"day":8,"word":"also","meaning":"또한, …도"},{"no":97,"day":9,"word":"cheese","meaning":"치즈"},{"no":98,"day":9,"word":"sandwich","meaning":"샌드위치"},{"no":99,"day":9,"word":"left","meaning":"~의 왼쪽, 좌회전"},{"no":100,"day":9,"word":"right","meaning":"~의 오른쪽, 우회전 / 옳은[알맞는] / 곧바로, 꼭"},{"no":101,"day":9,"word":"add","meaning":"추가하다, 합하다"},{"no":102,"day":9,"word":"care","meaning":"상관하다, 배려하다 / 돌봄; 주의"},{"no":103,"day":9,"word":"tidy","meaning":"깔끔한 / 정돈[정리]하다"},{"no":104,"day":9,"word":"only","meaning":"오직, (단지/오직) …만[일뿐]"},{"no":105,"day":9,"word":"sharp","meaning":"날카로운, 예리한 / (시간) 정각"},{"no":106,"day":9,"word":"ugly","meaning":"못생긴, 보기 싫은"},{"no":107,"day":9,"word":"tomato","meaning":"토마토"},{"no":108,"day":9,"word":"fan","meaning":"선풍기, 부채(질 하다) / (열광적으로 좋아하는) 팬"},{"no":109,"day":10,"word":"weekend","meaning":"주말"},{"no":110,"day":10,"word":"trip","meaning":"여행, 이동"},{"no":111,"day":10,"word":"meal","meaning":"식사, 끼니"},{"no":112,"day":10,"word":"weekday","meaning":"평일"},{"no":113,"day":10,"word":"crayon","meaning":"크레용"},{"no":114,"day":10,"word":"toast","meaning":"토스트 / 건배"},{"no":115,"day":10,"word":"rest","meaning":"나머지 / 휴식(을 취하다)"},{"no":116,"day":10,"word":"backpack","meaning":"배낭 / 배낭여행을 하다"},{"no":117,"day":10,"word":"steak","meaning":"스테이크, 살코기"},{"no":118,"day":10,"word":"salt","meaning":"소금(을 치다) / 소금이 든"},{"no":119,"day":10,"word":"sugar","meaning":"설탕, 당"},{"no":120,"day":10,"word":"fact","meaning":"(…라는) 점[사실/실제]"},{"no":121,"day":11,"word":"understand","meaning":"이해하다[알다]"},{"no":122,"day":11,"word":"question","meaning":"질문(하다); 문제, 의심"},{"no":123,"day":11,"word":"difficult","meaning":"어려운, 힘든, 까다로운"},{"no":124,"day":11,"word":"grand","meaning":"웅장한, 멋진"},{"no":125,"day":11,"word":"idea","meaning":"생각; 방안, 계획, 견해"},{"no":126,"day":11,"word":"circle","meaning":"원, 동그라미 / 사회[사람들]"},{"no":127,"day":11,"word":"onion","meaning":"양파"},{"no":128,"day":11,"word":"office","meaning":"사무실, 근무처"},{"no":129,"day":11,"word":"stove","meaning":"스토브, 난로, 레인지"},{"no":130,"day":11,"word":"people","meaning":"사람들"},{"no":131,"day":11,"word":"joke","meaning":"농담(하다)"},{"no":132,"day":11,"word":"ruler","meaning":"(길이 측정에 쓰이는) 자"},{"no":133,"day":12,"word":"hall","meaning":"복도; 현관 / 홀[회관]"},{"no":134,"day":12,"word":"polite","meaning":"공손한, 예의 바른"},{"no":135,"day":12,"word":"reach","meaning":"…에 이르다[닿다] / 거리[범위/권한]"},{"no":136,"day":12,"word":"honey","meaning":"꿀"},{"no":137,"day":12,"word":"hike","meaning":"등산하다"},{"no":138,"day":12,"word":"end","meaning":"끝[말] / 끝나다; 끝내다"},{"no":139,"day":12,"word":"become","meaning":"~이 되다"},{"no":140,"day":12,"word":"hotel","meaning":"호텔"},{"no":141,"day":12,"word":"adult","meaning":"어른"},{"no":142,"day":12,"word":"fool","meaning":"바보(같은) / 속이다, 기만하다"},{"no":143,"day":12,"word":"sign","meaning":"징후, 표시 / 신호, 기호 / 표지판, 간판"},{"no":144,"day":12,"word":"America","meaning":"미국, (대륙) 아메리카"},{"no":145,"day":13,"word":"mall","meaning":"쇼핑몰"},{"no":146,"day":13,"word":"doesn't","meaning":"~하지 않는다"},{"no":147,"day":13,"word":"jog","meaning":"조깅하다"},{"no":148,"day":13,"word":"begin","meaning":"시작되다[하다], 출발하다"},{"no":149,"day":13,"word":"laugh","meaning":"웃다 / 웃음(소리)"},{"no":150,"day":13,"word":"animal","meaning":"동물, 짐승"},{"no":151,"day":13,"word":"zero","meaning":"숫자 0, 영"},{"no":152,"day":13,"word":"lamb","meaning":"어린[새끼] 양, 양고기"},{"no":153,"day":13,"word":"monster","meaning":"괴물"},{"no":154,"day":13,"word":"sauce","meaning":"소스"},{"no":155,"day":13,"word":"menu","meaning":"메뉴"},{"no":156,"day":13,"word":"bakery","meaning":"빵집, 제과점"},{"no":157,"day":14,"word":"never","meaning":"결코[절대] … 않다"},{"no":158,"day":14,"word":"lovely","meaning":"사랑스러운, 매력적인, 다정한"},{"no":159,"day":14,"word":"hurry","meaning":"서두르다, 재촉하다 / 서두름, 급함"},{"no":160,"day":14,"word":"sausage","meaning":"소시지"},{"no":161,"day":14,"word":"salty","meaning":"소금이 든, 짭짤한"},{"no":162,"day":14,"word":"piano","meaning":"피아노"},{"no":163,"day":14,"word":"hospital","meaning":"병원"},{"no":164,"day":14,"word":"part","meaning":"일부, 부분, 약간; 부품, 구성원"},{"no":165,"day":14,"word":"police","meaning":"경찰"},{"no":166,"day":14,"word":"oil","meaning":"석유, 기름"},{"no":167,"day":14,"word":"center","meaning":"중앙, 한 가운데 / 종합시설 / 집중하다"},{"no":168,"day":14,"word":"land","meaning":"땅[지역/토지] / 착륙하다"},{"no":169,"day":15,"word":"letter","meaning":"편지 / 글자, 문자"},{"no":170,"day":15,"word":"memo","meaning":"메모"},{"no":171,"day":15,"word":"email","meaning":"이메일"},{"no":172,"day":15,"word":"half","meaning":"반[절반, 전반, 후반]"},{"no":173,"day":15,"word":"library","meaning":"도서관, 서재"},{"no":174,"day":15,"word":"fire truck","meaning":"소방차"},{"no":175,"day":15,"word":"post","meaning":"우편(물), (우편으로) 보내다[부치다]"},{"no":176,"day":15,"word":"act","meaning":"행동[행위] / 행동하다"},{"no":177,"day":15,"word":"actor","meaning":"배우"},{"no":178,"day":15,"word":"dance","meaning":"춤[무용] / 춤추다"},{"no":179,"day":15,"word":"dancer","meaning":"무용수"},{"no":180,"day":15,"word":"ticket","meaning":"표(를 발행하다) / (벌금) 딱지"},{"no":181,"day":16,"word":"vase","meaning":"꽃병"},{"no":182,"day":16,"word":"sunflower","meaning":"해바라기(꽃)"},{"no":183,"day":16,"word":"fresh","meaning":"신선한, 갓 딴[만든]; 상쾌한"},{"no":184,"day":16,"word":"bookstore","meaning":"서점"},{"no":185,"day":16,"word":"burger","meaning":"버거"},{"no":186,"day":16,"word":"plant","meaning":"식물(을 심다) / 공장, (대규모) 시설"},{"no":187,"day":16,"word":"fry","meaning":"튀기다"},{"no":188,"day":16,"word":"bicycle","meaning":"자전거"},{"no":189,"day":16,"word":"knock","meaning":"두드리다; 노크(하다)"},{"no":190,"day":16,"word":"market","meaning":"시장"},{"no":191,"day":16,"word":"forget","meaning":"잊다"},{"no":192,"day":16,"word":"photo","meaning":"사진"},{"no":193,"day":17,"word":"enjoy","meaning":"즐기다, 누리다"},{"no":194,"day":17,"word":"special","meaning":"특별한[특수한] (것)"},{"no":195,"day":17,"word":"event","meaning":"행사, 이벤트"},{"no":196,"day":17,"word":"wrap","meaning":"싸다[둘러싸다], 포장하다 / 포장지"},{"no":197,"day":17,"word":"sour","meaning":"신, 시큼한 / 상한"},{"no":198,"day":17,"word":"inside","meaning":"…의 안[속/내부]에[으로] / 안(쪽), 속, 내부"},{"no":199,"day":17,"word":"invite","meaning":"초대(하다) / 요청(하다)"},{"no":200,"day":17,"word":"tour","meaning":"여행(하다), 순회(하다)"},{"no":201,"day":17,"word":"guest","meaning":"손님, 하객"},{"no":202,"day":17,"word":"shoulder","meaning":"어깨 / 짊어지다"},{"no":203,"day":17,"word":"textbook","meaning":"교과서"},{"no":204,"day":17,"word":"band","meaning":"밴드, 악단, 무리"},{"no":205,"day":18,"word":"diary","meaning":"일기, 수첩[메모장]"},{"no":206,"day":18,"word":"English","meaning":"영어(의) / 잉글랜드(인/어)의"},{"no":207,"day":18,"word":"village","meaning":"(시골) 마을 (사람들)"},{"no":208,"day":18,"word":"gas","meaning":"가스, 기체"},{"no":209,"day":18,"word":"taste","meaning":"맛, 미각, 시식; 경험 / 맛이 …하다"},{"no":210,"day":18,"word":"chop","meaning":"썰다[다지다] / 내리치기[찍기]"},{"no":211,"day":18,"word":"remember","meaning":"기억하다[나다]"},{"no":212,"day":18,"word":"forest","meaning":"숲, 삼림"},{"no":213,"day":18,"word":"travel","meaning":"여행(하다), 이동(하다)"},{"no":214,"day":18,"word":"fourth","meaning":"네 번째의, 제4의"},{"no":215,"day":18,"word":"spell","meaning":"철자를 말하다[쓰다]"},{"no":216,"day":18,"word":"mean","meaning":"…을 뜻하다[의미하다], 의도하다 / 못된"},{"no":217,"day":19,"word":"agree","meaning":"동의[찬성/일치]하다, 약속하다"},{"no":218,"day":19,"word":"Japan","meaning":"일본"},{"no":219,"day":19,"word":"Japanese","meaning":"일본의, 일본인[어](의)"},{"no":220,"day":19,"word":"present","meaning":"선물 / 현재, 지금"},{"no":221,"day":19,"word":"country","meaning":"국가, 나라 / 시골, 전원"},{"no":222,"day":19,"word":"pine","meaning":"소나무"},{"no":223,"day":19,"word":"journey","meaning":"여행[이동](하다)"},{"no":224,"day":19,"word":"fifth","meaning":"다섯 번째의, 제5의 / 5분의 1"},{"no":225,"day":19,"word":"change","meaning":"바꾸다, 변하다 / 변화, 변경"},{"no":226,"day":19,"word":"dollar","meaning":"(미국의 화폐 가치 $) 달러"},{"no":227,"day":19,"word":"but","meaning":"그러나, 하지만"},{"no":228,"day":19,"word":"church","meaning":"교회, 교단"},{"no":229,"day":20,"word":"plan","meaning":"계획(을 세우다); 설계도"},{"no":230,"day":20,"word":"future","meaning":"미래(의), 장래(의)"},{"no":231,"day":20,"word":"tonight","meaning":"오늘 밤(에)"},{"no":232,"day":20,"word":"vacation","meaning":"방학, 휴가"},{"no":233,"day":20,"word":"spicy","meaning":"양념 맛이 강한 / 흥미로운"},{"no":234,"day":20,"word":"sixth","meaning":"여섯 번째 / 6분의 1"},{"no":235,"day":20,"word":"seventh","meaning":"일곱 번째(의) / 7분의 1"},{"no":236,"day":20,"word":"cousin","meaning":"사촌, 친척"},{"no":237,"day":20,"word":"dead","meaning":"죽은, 더 이상 사용하지 않는 / 죽은 사람[상태]"},{"no":238,"day":20,"word":"earth","meaning":"지구, 세상; 땅, 흙"},{"no":239,"day":20,"word":"seat","meaning":"자리[좌석] / 앉히다, 앉다"},{"no":240,"day":20,"word":"candle","meaning":"양초"},{"no":241,"day":21,"word":"China","meaning":"중국"},{"no":242,"day":21,"word":"Chinese","meaning":"중국의, 중국인[어](의)"},{"no":243,"day":21,"word":"eighth","meaning":"여덟 번째(의) / 8분의 1"},{"no":244,"day":21,"word":"ninth","meaning":"아홉 번째(의) / 9분의 1"},{"no":245,"day":21,"word":"cross","meaning":"건너다 / 교차하다, 엇갈리다 / X 표, 십자"},{"no":246,"day":21,"word":"eraser","meaning":"지우개"},{"no":247,"day":21,"word":"second","meaning":"(시간 단위) 초"},{"no":248,"day":21,"word":"dragon","meaning":"용"},{"no":249,"day":21,"word":"pants","meaning":"바지"},{"no":250,"day":21,"word":"can","meaning":"(능력) ...할 수 있다 / (허락) ... 해도 좋다"},{"no":251,"day":21,"word":"Mr.","meaning":"(남자의 성 앞에 붙여) … 씨[님]"},{"no":252,"day":21,"word":"Mrs.","meaning":"(여자의 성 앞에 붙여) … 씨[부인]"},{"no":253,"day":22,"word":"grandmother","meaning":"(외)할머니"},{"no":254,"day":22,"word":"knit","meaning":"뜨개질하다, (실로 옷을) 짜다 / 편물, 니트"},{"no":255,"day":22,"word":"wool","meaning":"털(실), 양모, 모직"},{"no":256,"day":22,"word":"mitten","meaning":"손모아장갑 (한 짝)"},{"no":257,"day":22,"word":"tenth","meaning":"열 번째(의) / 10분의 1"},{"no":258,"day":22,"word":"goal","meaning":"골, 득점 / 목표"},{"no":259,"day":22,"word":"shorts","meaning":"반바지"},{"no":260,"day":22,"word":"swing","meaning":"흔들리다[흔들다] / 흔들기; 그네"},{"no":261,"day":22,"word":"grandfather","meaning":"(외)할아버지"},{"no":262,"day":22,"word":"sir","meaning":"<남자에 대한 경칭> …씨"},{"no":263,"day":22,"word":"enter","meaning":"들어가다[오다] / 출전[참가]하다 / 적어 넣다[기입하다]"},{"no":264,"day":22,"word":"return","meaning":"돌아오다[가다] / 반납(하다) / 귀환"},{"no":265,"day":23,"word":"elephant","meaning":"코끼리"},{"no":266,"day":23,"word":"us","meaning":"<1인칭 복수 대명사 목적격> 우리를"},{"no":267,"day":23,"word":"or","meaning":"또는, 혹은, …이나"},{"no":268,"day":23,"word":"balloon","meaning":"풍선"},{"no":269,"day":23,"word":"field","meaning":"들판, 밭; 현장 / 분야"},{"no":270,"day":23,"word":"vegetable","meaning":"채소, 야채"},{"no":271,"day":23,"word":"museum","meaning":"박물관, 미술관"},{"no":272,"day":23,"word":"street","meaning":"거리, 도로"},{"no":273,"day":23,"word":"tail","meaning":"꼬리; 끝부분"},{"no":274,"day":23,"word":"welcome","meaning":"환영(하다) / 환영 받는"},{"no":275,"day":23,"word":"carrot","meaning":"당근 / 보상[미끼]"},{"no":276,"day":23,"word":"Ms.","meaning":"(여성호칭) …씨"},{"no":277,"day":24,"word":"can't","meaning":"~할 수 없다"},{"no":278,"day":24,"word":"finish","meaning":"끝내다[마치다], 마저...하다 / 마지막 부분[끝]"},{"no":279,"day":24,"word":"until","meaning":"…(때)까지"},{"no":280,"day":24,"word":"eleven","meaning":"숫자 11, 열 하나"},{"no":281,"day":24,"word":"twelve","meaning":"숫자 12, 열 둘"},{"no":282,"day":24,"word":"o'clock","meaning":"…시 정각"},{"no":283,"day":24,"word":"theater","meaning":"극장, 공연장"},{"no":284,"day":24,"word":"shell","meaning":"껍데기[껍질], 뼈대"},{"no":285,"day":24,"word":"rainbow","meaning":"무지개"},{"no":286,"day":24,"word":"wallet","meaning":"지갑, (납작한) 가방"},{"no":287,"day":24,"word":"stamp","meaning":"우표, 도장 / (발을) 구르다"},{"no":288,"day":24,"word":"minute","meaning":"(시간 단위) 분; 잠깐, 순간"},{"no":289,"day":25,"word":"hunt","meaning":"사냥(하다); 찾다[추적하다]"},{"no":290,"day":25,"word":"shark","meaning":"상어"},{"no":291,"day":25,"word":"whale","meaning":"고래"},{"no":292,"day":25,"word":"dolphin","meaning":"돌고래"},{"no":293,"day":25,"word":"ocean","meaning":"대양, 바다"},{"no":294,"day":25,"word":"cinema","meaning":"영화, 영화관"},{"no":295,"day":25,"word":"thirteen","meaning":"숫자 13, 열 셋"},{"no":296,"day":25,"word":"fourteen","meaning":"숫자 14, 열 넷"},{"no":297,"day":25,"word":"umbrella","meaning":"우산, 양산"},{"no":298,"day":25,"word":"pizza","meaning":"피자"},{"no":299,"day":25,"word":"skate","meaning":"스케이트"},{"no":300,"day":25,"word":"weather","meaning":"날씨, 기상"},{"no":301,"day":26,"word":"dessert","meaning":"후식, 디저트"},{"no":302,"day":26,"word":"order","meaning":"주문하다 / 명령(하다) / 순서, 정돈, 질서"},{"no":303,"day":26,"word":"something","meaning":"어떤 것[일], 무엇 / 중요한[대단한] 것[일]"},{"no":304,"day":26,"word":"sled","meaning":"썰매(로 운반하다)"},{"no":305,"day":26,"word":"boil","meaning":"끓다[끓이다], 삶다 / 끓음"},{"no":306,"day":26,"word":"seal","meaning":"물개 / 밀봉[밀폐]하다"},{"no":307,"day":26,"word":"chocolate","meaning":"초콜릿"},{"no":308,"day":26,"word":"fifteen","meaning":"숫자 15, 열 다섯"},{"no":309,"day":26,"word":"sixteen","meaning":"숫자 16, 열 여섯"},{"no":310,"day":26,"word":"cherry","meaning":"체리, 앵두 / 선홍색의"},{"no":311,"day":26,"word":"build","meaning":"(건물을) 짓다, 만들어 내다"},{"no":312,"day":26,"word":"lie","meaning":"눕다; 놓여 있다"},{"no":313,"day":27,"word":"choose","meaning":"고르다, 선택하다"},{"no":314,"day":27,"word":"anything","meaning":"무엇, 아무것; 무엇이든"},{"no":315,"day":27,"word":"shelf","meaning":"선반, (책장의) 칸"},{"no":316,"day":27,"word":"bookshelf","meaning":"책장"},{"no":317,"day":27,"word":"slice","meaning":"조각, 부분 / 주걱"},{"no":318,"day":27,"word":"shake","meaning":"흔들리다, 흔들다 / 흔들기"},{"no":319,"day":27,"word":"classmate","meaning":"반 친구, 급우"},{"no":320,"day":27,"word":"vet","meaning":"수의사"},{"no":321,"day":27,"word":"set","meaning":"놓다; 설정하다, 차리다"},{"no":322,"day":27,"word":"count","meaning":"세다, 계산하다 / 계산; 총계"},{"no":323,"day":27,"word":"prize","meaning":"상, 상품; 경품"},{"no":324,"day":27,"word":"piece","meaning":"부분[조각/부품] / 한 점[하나]"},{"no":325,"day":28,"word":"ma'am","meaning":"<여자에 대한 경칭> ...씨[부인]"},{"no":326,"day":28,"word":"mop","meaning":"대걸레(로 닦다)"},{"no":327,"day":28,"word":"seventeen","meaning":"숫자 17, 열 일곱"},{"no":328,"day":28,"word":"eighteen","meaning":"숫자 18, 열 여덟"},{"no":329,"day":28,"word":"building","meaning":"건물, 건축"},{"no":330,"day":28,"word":"afternoon","meaning":"오후"},{"no":331,"day":28,"word":"by","meaning":"… 옆[가]에 / (방법·수단) …로"},{"no":332,"day":28,"word":"rabbit","meaning":"토끼"},{"no":333,"day":28,"word":"list","meaning":"목록[명단](을 작성하다)"},{"no":334,"day":28,"word":"player","meaning":"참가자, 선수, 연주자, (극단) 배우"},{"no":335,"day":28,"word":"rule","meaning":"원칙[규칙] / 통치(하다)"},{"no":336,"day":28,"word":"artist","meaning":"화가, 예술가"},{"no":337,"day":29,"word":"monkey","meaning":"원숭이"},{"no":338,"day":29,"word":"through","meaning":"...거쳐[통과하여, 사이로] / …을 통해[때문에]"},{"no":339,"day":29,"word":"nineteen","meaning":"숫자 19, 열 아홉"},{"no":340,"day":29,"word":"twenty","meaning":"숫자 20, 스물"},{"no":341,"day":29,"word":"race","meaning":"경주(하다), 경쟁(하다), 시합"},{"no":342,"day":29,"word":"pack","meaning":"(짐을) 싸다 / 묶음, 꾸러미"},{"no":343,"day":29,"word":"habit","meaning":"버릇, 습관"},{"no":344,"day":29,"word":"leave","meaning":"떠나다[그만두다] / 그대로 두다 / 휴가"},{"no":345,"day":29,"word":"jet","meaning":"제트기"},{"no":346,"day":29,"word":"sweater","meaning":"스웨터"},{"no":347,"day":29,"word":"rocket","meaning":"로켓 / 치솟다, 급등하다"},{"no":348,"day":29,"word":"album","meaning":"사진첩 / (음악) 앨범"},{"no":349,"day":30,"word":"airport","meaning":"공항"},{"no":350,"day":30,"word":"station","meaning":"(기차·버스)역, 정거장 / 방송국"},{"no":351,"day":30,"word":"police station","meaning":"경찰서"},{"no":352,"day":30,"word":"post office","meaning":"우체국"},{"no":353,"day":30,"word":"subway","meaning":"지하철"},{"no":354,"day":30,"word":"camera","meaning":"카메라"},{"no":355,"day":30,"word":"thirty","meaning":"숫자 30, 서른"},{"no":356,"day":30,"word":"forty","meaning":"숫자 40, 마흔"},{"no":357,"day":30,"word":"lift","meaning":"들어올리다 / 엘리베이터"},{"no":358,"day":30,"word":"computer","meaning":"컴퓨터"},{"no":359,"day":30,"word":"pay","meaning":"지불하다 / 급료, 보수"},{"no":360,"day":30,"word":"comb","meaning":"빗, 빗질"}],"sentences":[{"day":1,"en":"I was short.","ko":"나는 키가 작았다."},{"day":1,"en":"I was really short.","ko":"나는 키가 정말 작았다."},{"day":1,"en":"I was really short last year.","ko":"나는 작년에 키가 정말 작았다."},{"day":2,"en":"It was a kitten.","ko":"그것은 새끼 고양이였다."},{"day":2,"en":"It was a little kitten.","ko":"그것은 작은 새끼 고양이였다."},{"day":2,"en":"It was a little kitten then.","ko":"그때 그것은 작은 새끼 고양이였다."},{"day":3,"en":"She is late.","ko":"그녀는 늦는다."},{"day":3,"en":"She is late for the meeting.","ko":"그녀는 회의에 늦는다."},{"day":3,"en":"She is always late for the meeting.","ko":"그녀는 회의에 늘 늦는다."},{"day":4,"en":"You were lucky.","ko":"당신은 운이 좋았다."},{"day":4,"en":"You were lucky on Monday.","ko":"당신은 월요일에 운이 좋았다."},{"day":4,"en":"You were very lucky on Monday.","ko":"당신은 월요일에 굉장히 운이 좋았다."},{"day":5,"en":"We weren't at the beach on Wednesday.","ko":"우리는 수요일에 해변에 있지 않았다."},{"day":5,"en":"We weren't on the bridge near the beach.","ko":"우리는 해변 근처 다리 위에 있지 않았다."},{"day":5,"en":"We play the drum under the bridge.","ko":"우리는 다리 아래에서 드럼을 연주한다."},{"day":6,"en":"There are oranges.","ko":"오렌지가 있다."},{"day":6,"en":"There are some oranges.","ko":"오렌지가 몇 개(조금) 있다."},{"day":6,"en":"There are some oranges in the fridge.","ko":"냉장고 안에 오렌지가 몇 개(조금) 있다."},{"day":7,"en":"Where are you?","ko":"당신들은 어디에 있어?"},{"day":7,"en":"Where are you from?","ko":"당신들은 어디에서 왔어? (국적을 묻는 말)"},{"day":7,"en":"Where are you from, everyone?","ko":"여러분, 당신들은 어디에서 왔어?"},{"day":8,"en":"Was that easy?","ko":"그것은 쉬웠어?"},{"day":8,"en":"Was that exam easy?","ko":"저번 시험은 쉬웠어?"},{"day":8,"en":"Was that history exam easy?","ko":"저번 역사 시험은 쉬웠어?"},{"day":9,"en":"Are they sandwiches?","ko":"그것들은 샌드위치야?"},{"day":9,"en":"Are they our sandwiches?","ko":"그것들은 우리의 샌드위치야?"},{"day":9,"en":"Are they our cheese sandwiches?","ko":"그것들은 우리의 치즈샌드위치야?"},{"day":10,"en":"How was your weekend?","ko":"너의 주말은 어땠어?"},{"day":10,"en":"How was your trip?","ko":"너의 여행은 어땠어?"},{"day":10,"en":"How was your meal?","ko":"너의 식사는 어땠어?"},{"day":11,"en":"I do not understand.","ko":"나는 이해가 되지 않아."},{"day":11,"en":"I do not understand her question.","ko":"나는 그녀의 질문이 이해가 되지 않아."},{"day":11,"en":"I do not understand her difficult question.","ko":"나는 그녀의 어려운 질문이 이해가 되지 않아."},{"day":12,"en":"The children don't run.","ko":"그 아이들은 뛰지 않아."},{"day":12,"en":"The polite children don't run.","ko":"그 예의 바른 아이들은 뛰지 않아."},{"day":12,"en":"The polite children don't run in the hall.","ko":"그 예의 바른 아이들은 복도에서 뛰지 않아."},{"day":13,"en":"She doesn't shop.","ko":"그녀는 쇼핑하지 않는다."},{"day":13,"en":"She doesn't shop at the mall.","ko":"그녀는 쇼핑몰에서 쇼핑하지 않는다."},{"day":13,"en":"She doesn't often shop at the mall.","ko":"그녀는 쇼핑몰에서 쇼핑을 자주 하지 않는다."},{"day":14,"en":"The baby smiles.","ko":"그 아기는 웃는다."},{"day":14,"en":"The baby never smiles.","ko":"그 아기는 절대 안 웃는다."},{"day":14,"en":"The baby never smiles at me.","ko":"그 아기는 절대 나를 향해 안 웃는다."},{"day":15,"en":"He doesn't write letters.","ko":"그는 편지를 쓰지 않는다."},{"day":15,"en":"They don't write memos.","ko":"그들은 메모를 쓰지 않는다."},{"day":15,"en":"She doesn't write emails.","ko":"그녀는 이메일을 쓰지 않는다."},{"day":16,"en":"Do you have sunflowers?","ko":"너는 해바라기 꽃을 갖고 있어?"},{"day":16,"en":"Do you have sunflowers in the vase?","ko":"너는 꽃병 안에 해바라기꽃을 갖고 있어?"},{"day":16,"en":"Do you have many sunflowers in the vase?","ko":"너는 꽃병 안에 많은 해바라기꽃을 갖고 있어?"},{"day":17,"en":"The guest enjoys this.","ko":"그 손님은 이것을 즐긴다."},{"day":17,"en":"The guest enjoys this event.","ko":"그 손님은 이 행사를 즐긴다."},{"day":17,"en":"The guest enjoys this special event.","ko":"그 손님은 이 특별한 행사를 즐긴다."},{"day":18,"en":"Does she keep a diary?","ko":"그녀는 일기를 쓰니?"},{"day":18,"en":"When does she keep a diary?","ko":"그녀는 언제 일기를 쓰니?"},{"day":18,"en":"When does she keep a diary in English?","ko":"그녀는 언제 영어로 일기를 쓰니?"},{"day":19,"en":"Do they agree?","ko":"그들은 동의하니?"},{"day":19,"en":"Do they agree with her?","ko":"그들은 그녀에게 동의하니?"},{"day":19,"en":"Why do they agree with her?","ko":"왜 그들은 그녀에게 동의하니?"},{"day":20,"en":"She has plans for the vacation.","ko":"그녀는 방학을 위한 계획이 있다."},{"day":20,"en":"She has plans for tonight.","ko":"그녀는 오늘 밤을 위한 계획이 있다."},{"day":20,"en":"She has plans for the future.","ko":"그녀는 미래에 대한 계획이 있다."},{"day":21,"en":"I can read.","ko":"나는 읽을 수 있다."},{"day":21,"en":"I can read Chinese.","ko":"나는 중국어를 읽을 수 있다."},{"day":21,"en":"I can read and write Chinese.","ko":"나는 중국어를 읽고 쓸 수 있다."},{"day":22,"en":"My grandmother can knit.","ko":"나의 할머니는 뜨개질할 수 있다."},{"day":22,"en":"My grandmother can knit mittens.","ko":"나의 할머니는 손모아장갑을 뜨개질할 수 있다."},{"day":22,"en":"My grandmother can knit wool mittens.","ko":"나의 할머니는 양모 손모아장갑을 뜨개질할 수 있다."},{"day":23,"en":"Ms. Brown can grow a vegetable.","ko":"브라운씨는 채소를 키울 수 있습니다."},{"day":23,"en":"Ms. Brown can grow a vegetable in the field.","ko":"브라운씨는 들판에서 채소를 키울 수 있습니다."},{"day":23,"en":"Ms. Brown can grow a vegetable in the green field.","ko":"브라운씨는 초록 들판에서 채소를 키울 수 있습니다."},{"day":24,"en":"We can't finish it.","ko":"우리는 그것을 끝낼 수 없다."},{"day":24,"en":"We can't finish it until eleven.","ko":"우리는 11시까지 그것을 끝낼 수 없다."},{"day":24,"en":"We can't finish it until eleven o'clock.","ko":"우리는 11시 정각까지 그것을 끝낼 수 없다."},{"day":25,"en":"Sharks can hunt in the ocean.","ko":"상어들은 대양에서 사냥할 수 있다."},{"day":25,"en":"Whales can hunt in the ocean.","ko":"고래들은 대양에서 사냥할 수 있다."},{"day":25,"en":"Dolphins can hunt in deep water.","ko":"돌고래들은 깊은 물에서 사냥할 수 있다."},{"day":26,"en":"Can I order ice cream?","ko":"내가 아이스크림을 주문해도 돼?"},{"day":26,"en":"Can I order chocolate ice cream?","ko":"내가 초콜릿 아이스크림을 주문해도 돼?"},{"day":26,"en":"Can I order chocolate ice cream, please?","ko":"제가 초콜릿 아이스크림을 주문해도 될까요?"},{"day":27,"en":"You can choose anything.","ko":"너는 무엇이든 선택해도 된다."},{"day":27,"en":"You can choose anything on the shelf.","ko":"너는 선반 위에 있는 무엇이든 선택해도 된다."},{"day":27,"en":"You can choose anything on the gray shelf.","ko":"너는 회색 선반 위에 있는 어떤 것이든 선택해도 된다."},{"day":28,"en":"What can we do?","ko":"우리가 무엇을 할 수 있을까?"},{"day":28,"en":"What can we do for you?","ko":"우리가 당신을 위해 무엇을 할 수 있을까?"},{"day":28,"en":"What can we do for you, ma'am?","ko":"우리가 당신을 위해 무엇을 할 수 있을까요, 부인?"},{"day":29,"en":"Monkeys can move.","ko":"원숭이들은 움직일 수 있다."},{"day":29,"en":"Monkeys can move quickly.","ko":"원숭이들은 빠르게 움직일 수 있다."},{"day":29,"en":"Monkeys can move quickly through the trees.","ko":"원숭이들은 나무들 사이로 빠르게 움직일 수 있다."},{"day":30,"en":"Where can I find the airport?","ko":"내가 어디에서 공항을 찾을 수 있어? (공항이 어디에 있어?)"},{"day":30,"en":"Where can I find the subway station?","ko":"내가 어디에서 지하철역을 찾을 수 있어? (지하철역이 어디에 있어?)"},{"day":30,"en":"Where can I find the police station?","ko":"내가 어디에서 경찰서를 찾을 수 있어? (경찰서가 어디에 있어?)"}]},"Stage 4":{"stage":"Stage 4","words_per_day":15,"words":[{"no":1,"day":1,"word":"came","meaning":"<come의 과거형> 왔다"},{"no":2,"day":1,"word":"went","meaning":"<go의 과거형> 갔다, 다녔다"},{"no":3,"day":1,"word":"cafeteria","meaning":"카페테리아(셀프 서비스식 식당), 구내식당"},{"no":4,"day":1,"word":"coffee","meaning":"커피"},{"no":5,"day":1,"word":"cream","meaning":"(우유 또는 화장품)크림"},{"no":6,"day":1,"word":"cheap","meaning":"(값이)싼"},{"no":7,"day":1,"word":"delicious","meaning":"맛있는"},{"no":8,"day":1,"word":"blow","meaning":"(바람·입김을) 불다/강타"},{"no":9,"day":1,"word":"exit","meaning":"출구"},{"no":10,"day":1,"word":"calendar","meaning":"달력, 일정표"},{"no":11,"day":1,"word":"chance","meaning":"기회, 가능성"},{"no":12,"day":1,"word":"example","meaning":"예[사례]/본보기[모범]"},{"no":13,"day":1,"word":"gentle","meaning":"온화한, 친절한"},{"no":14,"day":1,"word":"taxi","meaning":"택시"},{"no":15,"day":1,"word":"strawberry","meaning":"딸기"},{"no":16,"day":2,"word":"say","meaning":"...라고 (말)하다"},{"no":17,"day":2,"word":"burn","meaning":"(불에) 타다, 태우다/ 화상"},{"no":18,"day":2,"word":"forever","meaning":"영원히, 아주 오랜 시간"},{"no":19,"day":2,"word":"fair","meaning":"공정한, 타당한/ 축제, 박람회"},{"no":20,"day":2,"word":"film","meaning":"필름"},{"no":21,"day":2,"word":"flag","meaning":"기, 깃발, 신호기/ 표시를 하다"},{"no":22,"day":2,"word":"follow","meaning":"따라가다, 뒤따르다, 뒤이어...하다"},{"no":23,"day":2,"word":"ground","meaning":"땅, 토양"},{"no":24,"day":2,"word":"base","meaning":"기초[토대, 바탕]"},{"no":25,"day":2,"word":"for","meaning":"...동안/...치곤, ...에 비해"},{"no":26,"day":2,"word":"handle","meaning":"손잡이"},{"no":27,"day":2,"word":"happen","meaning":"발생하다, (일이) 일어나다"},{"no":28,"day":2,"word":"sometimes","meaning":"가끔, 때때로"},{"no":29,"day":2,"word":"accident","meaning":"사고[재해]"},{"no":30,"day":2,"word":"sudden","meaning":"갑작스러운"},{"no":31,"day":3,"word":"famous","meaning":"유명한"},{"no":32,"day":3,"word":"became","meaning":"<become의 과거형> ~이 되었다"},{"no":33,"day":3,"word":"heart","meaning":"심장, 가슴[마음]"},{"no":34,"day":3,"word":"curtain","meaning":"커튼"},{"no":35,"day":3,"word":"floor","meaning":"마루, 바닥"},{"no":36,"day":3,"word":"square","meaning":"정사각형(의)/ 광장"},{"no":37,"day":3,"word":"pair","meaning":"쌍[짝]/짝을 짓다"},{"no":38,"day":3,"word":"ribbon","meaning":"리본; 끈[띠]"},{"no":39,"day":3,"word":"poster","meaning":"포스터, 벽보"},{"no":40,"day":3,"word":"shape","meaning":"모양, 형태/ 체형, 몸매"},{"no":41,"day":3,"word":"dear","meaning":"사랑하는, 소중한/ 친절한[상냥한] 사람"},{"no":42,"day":3,"word":"east","meaning":"동부[동쪽]/ 동쪽의, 동쪽으로"},{"no":43,"day":3,"word":"author","meaning":"작가, 저자"},{"no":44,"day":3,"word":"grade","meaning":"등급[학년]/성적, 학점/성적을 매기다"},{"no":45,"day":3,"word":"suddenly","meaning":"갑자기, 갑작스러운"},{"no":46,"day":4,"word":"along","meaning":"...을 (죽·계속) 따라/ 앞으로"},{"no":47,"day":4,"word":"path","meaning":"길[방향]"},{"no":48,"day":4,"word":"air","meaning":"공기/하늘[공중]"},{"no":49,"day":4,"word":"island","meaning":"섬"},{"no":50,"day":4,"word":"jungle","meaning":"밀림 (지대), 정글"},{"no":51,"day":4,"word":"excellent","meaning":"훌륭한, 아주 좋은"},{"no":52,"day":4,"word":"fifty","meaning":"숫자 50, 쉰"},{"no":53,"day":4,"word":"restaurant","meaning":"식당"},{"no":54,"day":4,"word":"into","meaning":"안[속]으로[에]/(... 방향)으로[...을 향해]"},{"no":55,"day":4,"word":"large","meaning":"(치수가)큰, 넓은, (양이) 많은"},{"no":56,"day":4,"word":"over","meaning":"너머[건너/걸쳐]/...위로"},{"no":57,"day":4,"word":"lesson","meaning":"수업[교육]/과/교훈"},{"no":58,"day":4,"word":"record","meaning":"기록(하다)/음반"},{"no":59,"day":4,"word":"medal","meaning":"메달(을 따다), 훈장"},{"no":60,"day":4,"word":"repeat","meaning":"반복[되풀이]하다/ 따라하다"},{"no":61,"day":5,"word":"reduce","meaning":"(규모·크기·양·가격 등을) 줄이다, 낮추다"},{"no":62,"day":5,"word":"speed","meaning":"속도, 빠름/ 빨리 가다"},{"no":63,"day":5,"word":"direction","meaning":"(위치·이동의) 방향"},{"no":64,"day":5,"word":"engine","meaning":"엔진/기관차"},{"no":65,"day":5,"word":"hate","meaning":"미워[증오]하다"},{"no":66,"day":5,"word":"proud","meaning":"자랑스러운, 자부심이 강한"},{"no":67,"day":5,"word":"else","meaning":"(이미 언급된 것에 덧붙여) 또[그 밖의] 다른"},{"no":68,"day":5,"word":"hose","meaning":"호스/호스로 물을 뿌리다"},{"no":69,"day":5,"word":"temple","meaning":"신전, 사찰, 절"},{"no":70,"day":5,"word":"pilot","meaning":"조종사, 비행사/조종하다"},{"no":71,"day":5,"word":"march","meaning":"행진[행군](하다)"},{"no":72,"day":5,"word":"model","meaning":"모델[견본/본보기], 모형"},{"no":73,"day":5,"word":"hope","meaning":"바라다, 희망[기대](하다)"},{"no":74,"day":5,"word":"if","meaning":"(만약) ...면/...인지 (아닌지)"},{"no":75,"day":5,"word":"own","meaning":"자신의 [...의]/ 소유하다"},{"no":76,"day":6,"word":"chef","meaning":"요리사, 주방장"},{"no":77,"day":6,"word":"supper","meaning":"저녁 식사"},{"no":78,"day":6,"word":"butter","meaning":"버터(를 바르다)"},{"no":79,"day":6,"word":"service","meaning":"서비스(업); 근무, 봉사"},{"no":80,"day":6,"word":"behind","meaning":"(위치가) 뒤에"},{"no":81,"day":6,"word":"below","meaning":"(위치·양·수준이...보다) 아래[밑]에"},{"no":82,"day":6,"word":"beside","meaning":"옆에"},{"no":83,"day":6,"word":"stairs","meaning":"계단"},{"no":84,"day":6,"word":"corner","meaning":"모서리, 모퉁이, 구석"},{"no":85,"day":6,"word":"address","meaning":"주소(를 쓰다)/ 연설(하다)"},{"no":86,"day":6,"word":"sheet","meaning":"시트/한 장[판]"},{"no":87,"day":6,"word":"shower","meaning":"샤워(하다), 샤워기, 샤워실/ 소나기"},{"no":88,"day":6,"word":"shut","meaning":"닫다[닫히다], (눈을) 감다"},{"no":89,"day":6,"word":"score","meaning":"점수, 득점/ 점수를 내다"},{"no":90,"day":6,"word":"course","meaning":"강좌, (학)과목/과정, 코스"},{"no":91,"day":7,"word":"beautiful","meaning":"아름다운, 멋진, 훌륭한"},{"no":92,"day":7,"word":"tulip","meaning":"튤립(꽃)"},{"no":93,"day":7,"word":"ceiling","meaning":"천장"},{"no":94,"day":7,"word":"gas station","meaning":"주유소"},{"no":95,"day":7,"word":"did","meaning":"<do의 과거형> (동작 등을)했다."},{"no":96,"day":7,"word":"pea","meaning":"완두콩"},{"no":97,"day":7,"word":"space","meaning":"공간/우주"},{"no":98,"day":7,"word":"straight","meaning":"똑바로, 곧장"},{"no":99,"day":7,"word":"strange","meaning":"이상한, 낯선"},{"no":100,"day":7,"word":"health","meaning":"건강/보건, 의료"},{"no":101,"day":7,"word":"healthy","meaning":"건강한, 건전한"},{"no":102,"day":7,"word":"helpful","meaning":"도움이 되는, 기꺼이 돕는"},{"no":103,"day":7,"word":"detail","meaning":"세부 사항/정보[사항]"},{"no":104,"day":7,"word":"ensure","meaning":"확실하게 하다, 보장하다"},{"no":105,"day":7,"word":"object","meaning":"물건, 물체"},{"no":106,"day":8,"word":"capital","meaning":"수도/대문자/자본(금)"},{"no":107,"day":8,"word":"pause","meaning":"(말·일을 하다가) 잠시 멈추다"},{"no":108,"day":8,"word":"arrive","meaning":"도착하다"},{"no":109,"day":8,"word":"let","meaning":"...하게 하다/ 허락[허용]하다"},{"no":110,"day":8,"word":"had","meaning":"<have의 과거형> 가지고 있었다, 먹었다"},{"no":111,"day":8,"word":"sixty","meaning":"숫자 60, 육십, 예순"},{"no":112,"day":8,"word":"seventy","meaning":"숫자 70, 칠십, 일흔"},{"no":113,"day":8,"word":"stood","meaning":"<stand의 과거형> (일어)섰다, 세웠다"},{"no":114,"day":8,"word":"found","meaning":"<find의 과거형> 찾았다, 알게 되었다"},{"no":115,"day":8,"word":"because of","meaning":"...때문에, 해서[여서/니까]"},{"no":116,"day":8,"word":"once","meaning":"한번/(과거) 언젠가[한때]/...하자마자"},{"no":117,"day":8,"word":"south","meaning":"남부[남쪽]/ 남쪽의, 남쪽으로"},{"no":118,"day":8,"word":"north","meaning":"북부[북쪽]/ 북쪽의, 북쪽으로"},{"no":119,"day":8,"word":"single","meaning":"단 하나의, 단일의; 1인용의, 편도의"},{"no":120,"day":8,"word":"double","meaning":"두 배(의), 두 개[부분]로 된/ 두 배로 되다[만들다]"},{"no":121,"day":9,"word":"useful","meaning":"유용한, 쓸모 있는"},{"no":122,"day":9,"word":"around","meaning":"~주위에/여기저기"},{"no":123,"day":9,"word":"between","meaning":"...사이[중간]에"},{"no":124,"day":9,"word":"heat","meaning":"열(기), 온도, 더위/ 뜨거워지다, 뜨겁게 만들다"},{"no":125,"day":9,"word":"said","meaning":"<say의 과거형> ...라고 말했다"},{"no":126,"day":9,"word":"eighty","meaning":"숫자 80, 팔십, 여든"},{"no":127,"day":9,"word":"ninety","meaning":"숫자 90, 구십, 아흔"},{"no":128,"day":9,"word":"as","meaning":"...처럼[같이]/(자격 등이)...로(서)/...동안에/때문에"},{"no":129,"day":9,"word":"jacket","meaning":"재킷, 점퍼"},{"no":130,"day":9,"word":"hiking","meaning":"하이킹(등산)/도보여행"},{"no":131,"day":9,"word":"ran","meaning":"<run의 과거형> 뛰었다, 달렸다"},{"no":132,"day":9,"word":"exercise","meaning":"운동(하다), 연습(하다)"},{"no":133,"day":9,"word":"usual","meaning":"평상시의, 보통의 (것)"},{"no":134,"day":9,"word":"hang","meaning":"걸다[걸리다], 매달다"},{"no":135,"day":9,"word":"introduce","meaning":"소개하다"},{"no":136,"day":10,"word":"knew","meaning":"<know의 과거형> 알았다"},{"no":137,"day":10,"word":"hundred","meaning":"백, 100"},{"no":138,"day":10,"word":"thought","meaning":"<think의 과거형> 생각했다"},{"no":139,"day":10,"word":"understood","meaning":"<understand의 과거형> 이해했다"},{"no":140,"day":10,"word":"problem","meaning":"문제"},{"no":141,"day":10,"word":"surprise","meaning":"놀라운[뜻밖의] 일[소식]/ 놀라게 하다"},{"no":142,"day":10,"word":"holiday","meaning":"휴가, 방학, 공휴일"},{"no":143,"day":10,"word":"west","meaning":"서부[서쪽](의)/ 서양(의)"},{"no":144,"day":10,"word":"lead","meaning":"이끌다/안내하다"},{"no":145,"day":10,"word":"spend","meaning":"(돈·시간·에너지·노력 등을) 쓰다[들이다]/ 비용, 경비"},{"no":146,"day":10,"word":"carpet","meaning":"카펫, 양탄자, 융단"},{"no":147,"day":10,"word":"peace","meaning":"평화"},{"no":148,"day":10,"word":"pear","meaning":"(과일) 배"},{"no":149,"day":10,"word":"radio","meaning":"라디오, 무선 (통신), 무전"},{"no":150,"day":10,"word":"mistake","meaning":"실수[오류], 잘못"},{"no":151,"day":11,"word":"away","meaning":"(시간적·공간적으로) 떨어져, 멀리"},{"no":152,"day":11,"word":"fire station","meaning":"소방서"},{"no":153,"day":11,"word":"city hall","meaning":"시청"},{"no":154,"day":11,"word":"gain","meaning":"(이익·혜택을) 얻다"},{"no":155,"day":11,"word":"puzzle","meaning":"퍼즐/ 당황하게 하다"},{"no":156,"day":11,"word":"supermarket","meaning":"슈퍼마켓"},{"no":157,"day":11,"word":"group","meaning":"무리[집단/그룹]/(무리를 지어) 모이다[모으다/나누다]"},{"no":158,"day":11,"word":"steam","meaning":"김, 증기/김[증기]을 내뿜다/ (음식을[이]) 찌다[쪄지다]"},{"no":159,"day":11,"word":"pipe","meaning":"관[배관/파이프]"},{"no":160,"day":11,"word":"twice","meaning":"두번/ 두 배[갑절](로)"},{"no":161,"day":11,"word":"excite","meaning":"신나게 하다, 흥분하게 만들다"},{"no":162,"day":11,"word":"waste","meaning":"(돈·시간 등을) 낭비[허비](하다)"},{"no":163,"day":11,"word":"wire","meaning":"전선, 철사"},{"no":164,"day":11,"word":"off","meaning":"<공간·시간상 멀리> 떨어져서/ 시작[출발]하여/ <연결·작동이> 안 되는, 취소된"},{"no":165,"day":11,"word":"on","meaning":"(계속·끊이지 않고) 죽, 다시 (계속)"},{"no":166,"day":12,"word":"wonder","meaning":"궁금해하다/...일지 모르겠다"},{"no":167,"day":12,"word":"everything","meaning":"모든 것, 모두, 전부"},{"no":168,"day":12,"word":"unusual","meaning":"특이한, 흔치 않은, 색다른"},{"no":169,"day":12,"word":"practice","meaning":"연습, 실습/ 실행, 실천"},{"no":170,"day":12,"word":"read","meaning":"<read의 과거형> 읽었다"},{"no":171,"day":12,"word":"wrote","meaning":"<write의 과거형> (글을) 썼다, 적었다"},{"no":172,"day":12,"word":"stick","meaning":"(~에 끼여) 꼼짝하지 않다/ 찌르다/ 붙이다[붙다]"},{"no":173,"day":12,"word":"middle","meaning":"(한)가운데[중앙/중간](의)"},{"no":174,"day":12,"word":"shoot","meaning":"(총 등을) 쏘다[발사되다]/ 영화[사진] 촬영"},{"no":175,"day":12,"word":"interest","meaning":"관심(사), 흥미"},{"no":176,"day":12,"word":"ill","meaning":"아픈, 병든"},{"no":177,"day":12,"word":"live","meaning":"생생한, 생방송의/ 생방송[생중계/실황]으로"},{"no":178,"day":12,"word":"produce","meaning":"생산하다, 만들어 내다/ 농작물, 생산물[품]"},{"no":179,"day":12,"word":"talent","meaning":"재주, (타고난) 재능/ 재능[재주] 있는 사람"},{"no":180,"day":12,"word":"marry","meaning":"(...와) 결혼하다"},{"no":181,"day":13,"word":"fought","meaning":"<fight의 과거형> 싸웠다, 다퉜다"},{"no":182,"day":13,"word":"war","meaning":"전쟁"},{"no":183,"day":13,"word":"violin","meaning":"바이올린"},{"no":184,"day":13,"word":"captain","meaning":"우두머리[선장/기장/주장]"},{"no":185,"day":13,"word":"merry","meaning":"즐거운, 명랑한"},{"no":186,"day":13,"word":"January","meaning":"1월"},{"no":187,"day":13,"word":"February","meaning":"2월"},{"no":188,"day":13,"word":"print","meaning":"인쇄하다, (책·사진 등을) 찍다[발행/인화하다]"},{"no":189,"day":13,"word":"miss","meaning":"놓치다[지나치다]"},{"no":190,"day":13,"word":"matter","meaning":"문제[일/사안]/ 중요하다, 문제되다"},{"no":191,"day":13,"word":"expensive","meaning":"비싼, 돈이 많이 드는"},{"no":192,"day":13,"word":"deliver","meaning":"배달하다 /(아기를) 낳다"},{"no":193,"day":13,"word":"possible","meaning":"가능한, 있을 수[가능성] 있는"},{"no":194,"day":13,"word":"impossible","meaning":"불가능한"},{"no":195,"day":13,"word":"argue","meaning":"다투다/주장하다"},{"no":196,"day":14,"word":"like","meaning":"...와 (똑)같이[마찬가지로], ...처럼"},{"no":197,"day":14,"word":"hero","meaning":"영웅/주인공"},{"no":198,"day":14,"word":"log","meaning":"통나무/일지[기록]/ (일지에) 기록하다"},{"no":199,"day":14,"word":"trust","meaning":"신뢰, 신임/신탁 (재산)/ 신뢰하다"},{"no":200,"day":14,"word":"narrow","meaning":"좁은; 제한된"},{"no":201,"day":14,"word":"enough","meaning":"필요한 만큼의 [충분한](양)/ ...할 만큼 (충분히)"},{"no":202,"day":14,"word":"March","meaning":"3월"},{"no":203,"day":14,"word":"April","meaning":"4월"},{"no":204,"day":14,"word":"May","meaning":"5월"},{"no":205,"day":14,"word":"octopus","meaning":"문어"},{"no":206,"day":14,"word":"measure","meaning":"(치수·길이·양 등을) 측정하다[재다]/ 조치"},{"no":207,"day":14,"word":"weight","meaning":"무게, 체중"},{"no":208,"day":14,"word":"weigh","meaning":"무게[체중]가...이다/ 무게를 재다"},{"no":209,"day":14,"word":"speech","meaning":"말하기, 연설, 담화"},{"no":211,"day":15,"word":"which","meaning":"(의문문에서) 어느[어떤]; 어떤 사람(들)"},{"no":212,"day":15,"word":"prefer","meaning":"...을 더 좋아하다, 선호하다"},{"no":213,"day":15,"word":"item","meaning":"항목[사항], 물품[품목]"},{"no":214,"day":15,"word":"season","meaning":"계절, 철[-기]/공연 (기간)/ (양념을) 넣다"},{"no":215,"day":15,"word":"size","meaning":"크기[규모/치수]"},{"no":216,"day":15,"word":"June","meaning":"6월"},{"no":217,"day":15,"word":"July","meaning":"7월"},{"no":218,"day":15,"word":"whose","meaning":"누구의"},{"no":219,"day":15,"word":"message","meaning":"메시지 [문자/메일](를 보내다)/ 교훈"},{"no":220,"day":15,"word":"delete","meaning":"삭제하다"},{"no":221,"day":15,"word":"edit","meaning":"수정하다/ 편집하다"},{"no":222,"day":15,"word":"drove","meaning":"<drive의 과거형> 운전했다"},{"no":223,"day":15,"word":"ate","meaning":"<eat의 과거형> 먹었다"},{"no":224,"day":15,"word":"took","meaning":"<take의 과거형> 가지고 갔다, 잡았다"},{"no":225,"day":15,"word":"got","meaning":"<get의 과거형> 얻었다, 가져 왔다"},{"no":226,"day":16,"word":"look for","meaning":"찾다, 구하다; 기대하다"},{"no":227,"day":16,"word":"cheer","meaning":"환호(성), 응원(가)/응원하다"},{"no":228,"day":16,"word":"cheerful","meaning":"명랑한, 쾌활한, 생기를 주는"},{"no":229,"day":16,"word":"skill","meaning":"기술, 기량"},{"no":230,"day":16,"word":"skillful","meaning":"능숙한"},{"no":231,"day":16,"word":"someone","meaning":"어떤 사람, 누구"},{"no":232,"day":16,"word":"remove","meaning":"없애다[치우다/제거하다]/ (옷 등을)벗다"},{"no":233,"day":16,"word":"made","meaning":"<make의 과거형> 만들었다"},{"no":234,"day":16,"word":"kept","meaning":"<keep의 과거형> 계속...(유지)했다/가지고 있었다"},{"no":235,"day":16,"word":"began","meaning":"<begin의 과거형> 시작했다[됐다], 출발했다"},{"no":236,"day":16,"word":"drank","meaning":"<drink의 과거형> 마셨다"},{"no":237,"day":16,"word":"flew","meaning":"<fly의 과거형> 날았다"},{"no":238,"day":16,"word":"different","meaning":"다른, 색다른; 다양한"},{"no":239,"day":16,"word":"September","meaning":"9월"},{"no":240,"day":16,"word":"October","meaning":"10월"},{"no":241,"day":17,"word":"brought","meaning":"<bring의 과거형> 가져 왔다"},{"no":242,"day":17,"word":"dictionary","meaning":"사전(책)"},{"no":243,"day":17,"word":"relax","meaning":"쉬다; 안심하다, 완화하다"},{"no":244,"day":17,"word":"support","meaning":"지지[지원/옹호]하다/ 지지, 도움"},{"no":245,"day":17,"word":"final","meaning":"마지막의, 최종적인"},{"no":246,"day":17,"word":"opinion","meaning":"의견[견해/생각]"},{"no":247,"day":17,"word":"president","meaning":"대통령, 회장[-장]"},{"no":248,"day":17,"word":"borrow","meaning":"빌리다"},{"no":249,"day":17,"word":"level","meaning":"정도[수준/단계/규모]"},{"no":250,"day":17,"word":"search","meaning":"찾아[살펴]보다, 수색[검색](하다)"},{"no":251,"day":17,"word":"already","meaning":"이미, 벌써"},{"no":252,"day":17,"word":"company","meaning":"회사, 단계/ 동반(자), 동행(인)"},{"no":253,"day":17,"word":"elementary","meaning":"기본적인, 초보의"},{"no":254,"day":17,"word":"school","meaning":"초등학교"},{"no":255,"day":17,"word":"middle school","meaning":"중학교"},{"no":256,"day":18,"word":"discuss","meaning":"상의[논의/토론]하다"},{"no":257,"day":18,"word":"important","meaning":"중요한, 영향력이 큰"},{"no":258,"day":18,"word":"issue","meaning":"주제[안건], 쟁점, 사안/ 발행(하다)"},{"no":259,"day":18,"word":"rode","meaning":"<ride의 과거형> 탔다, 몰았다"},{"no":260,"day":18,"word":"high school","meaning":"고등학교"},{"no":261,"day":18,"word":"college","meaning":"대학(교), 학부[단과 대학]"},{"no":262,"day":18,"word":"university","meaning":"대학"},{"no":263,"day":18,"word":"manner","meaning":"태도/(특정 사회·문화의) 예의, 관습, 방식"},{"no":264,"day":18,"word":"guess","meaning":"추측[짐작](하다)"},{"no":265,"day":18,"word":"reply","meaning":"대답[대응](하다), 답장을 보내다"},{"no":266,"day":18,"word":"lend","meaning":"빌려주다/ 주다[부여하다]"},{"no":267,"day":18,"word":"raise","meaning":"올리다, 들다, 높이다/ 키우다/ (자금을) 모으다"},{"no":268,"day":18,"word":"November","meaning":"11월"},{"no":269,"day":18,"word":"December","meaning":"12월"},{"no":270,"day":18,"word":"height","meaning":"(사물의) 높이, 고도 (사람의) 키"},{"no":271,"day":19,"word":"press","meaning":"(버튼 등을)누르다/ 언론 [보도]"},{"no":272,"day":19,"word":"button","meaning":"버튼[단추]/단추를 잠그다"},{"no":273,"day":19,"word":"elevator","meaning":"승강기"},{"no":274,"day":19,"word":"ladder","meaning":"사다리[단계]"},{"no":275,"day":19,"word":"leader","meaning":"지도자, 대표, 선두[선도자]"},{"no":276,"day":19,"word":"saw","meaning":"<see의 과거형> 봤다, (보고) 알았다/톱"},{"no":277,"day":19,"word":"zebra","meaning":"얼룩말"},{"no":278,"day":19,"word":"grew","meaning":"<grow의 과거형> 자랐다/길렀다"},{"no":279,"day":19,"word":"drew","meaning":"<draw의 과거형> 그렸다/끌었다"},{"no":280,"day":19,"word":"swam","meaning":"<swim의 과거형> 헤엄쳤다"},{"no":281,"day":19,"word":"sang","meaning":"<sing의 과거형> 노래불렀다"},{"no":282,"day":19,"word":"pardon","meaning":"미안해요[죄송합니다]/ 사면하다"},{"no":283,"day":19,"word":"tear","meaning":"찢다, 뜯다, 뚫다; 찢어[뜯어]지다"},{"no":284,"day":19,"word":"moment","meaning":"잠시, 잠깐, 순간/때[시기]"},{"no":285,"day":19,"word":"almost","meaning":"거의"},{"no":286,"day":20,"word":"met","meaning":"<meet의 과거형> (우연히) 만났다"},{"no":287,"day":20,"word":"in front of","meaning":"~의 앞쪽에[앞에]"},{"no":288,"day":20,"word":"bought","meaning":"<buy의 과거형> 샀다"},{"no":289,"day":20,"word":"tongue","meaning":"혀/언어, 말버릇"},{"no":290,"day":20,"word":"control","meaning":"지배[통제/장악]하다/ 지배(권), 통제[규제](력)"},{"no":291,"day":20,"word":"spoke","meaning":"<speak의 과거형> 말했다"},{"no":292,"day":20,"word":"gave","meaning":"<give의 과거형> (건네)주었다"},{"no":293,"day":20,"word":"told","meaning":"<tell의 과거형> 말했다"},{"no":294,"day":20,"word":"among","meaning":"...에 둘러싸인, ...중[사이]에"},{"no":295,"day":20,"word":"across","meaning":"...건너[가로질러], 건너[맞은]편에"},{"no":296,"day":20,"word":"other","meaning":"(그 밖의) 다른, 다른 사람[것]/ 맞은[반대/상대] 편[쪽]"},{"no":297,"day":20,"word":"bear","meaning":"참다, 견디다/ 갖다[품다/맡다]"},{"no":298,"day":20,"word":"sort","meaning":"종류, 유형; 분류"},{"no":299,"day":20,"word":"giraffe","meaning":"기린"},{"no":300,"day":20,"word":"sent","meaning":"<send의 과거형> 보냈다"},{"no":301,"day":21,"word":"taught","meaning":"<teach의 과거형> 가르쳤다"},{"no":302,"day":21,"word":"Spain","meaning":"스페인"},{"no":303,"day":21,"word":"Spanish","meaning":"스페인[어](의), 스페인 사람의"},{"no":304,"day":21,"word":"design","meaning":"디자인[설계](하다)"},{"no":305,"day":21,"word":"native","meaning":"태어난 곳의, 토박이의/ 태생[출신]인 사람"},{"no":306,"day":21,"word":"speaker","meaning":"말[이야기]하는 사람, 연설가, 발표자/ (라디오 등의) 스피커"},{"no":307,"day":21,"word":"felt","meaning":"<feel의 과거형> 느꼈다; 만졌다"},{"no":308,"day":21,"word":"threw","meaning":"<throw의 과거형> 던졌다"},{"no":309,"day":21,"word":"pill","meaning":"알약"},{"no":310,"day":21,"word":"heard","meaning":"<hear의 과거형> 들었다, 들렸다"},{"no":311,"day":21,"word":"video","meaning":"비디오, 녹화"},{"no":312,"day":21,"word":"type","meaning":"유형, 종류/타이핑하다"},{"no":313,"day":21,"word":"pepper","meaning":"후추(를 치다)/ 피"},{"no":314,"day":21,"word":"bitter","meaning":"맛이 쓴/ 혹독한, 매서운, 쓰라린"},{"no":315,"day":21,"word":"friendly","meaning":"친절한[우호적인], 다정한"},{"no":316,"day":22,"word":"will","meaning":"<미래·의지 표현> ...일[할] 것이다"},{"no":317,"day":22,"word":"complete","meaning":"완료하다, 마치다; 완전한, 완벽한, 완료된"},{"no":318,"day":22,"word":"appointment","meaning":"(특히 업무 관련) 약속/ 임명"},{"no":319,"day":22,"word":"couple","meaning":"한 쌍; 몇 명(둘)"},{"no":320,"day":22,"word":"left","meaning":"<leave 과거형> 떠났다/그대로 두었다"},{"no":321,"day":22,"word":"by","meaning":"~옆에"},{"no":322,"day":22,"word":"tomorrow","meaning":"내일"},{"no":323,"day":22,"word":"hid","meaning":"<hide의 과거형> 숨었다, 숨겼다"},{"no":324,"day":22,"word":"task","meaning":"일, 과업, 과제"},{"no":325,"day":22,"word":"apartment","meaning":"아파트"},{"no":326,"day":22,"word":"dawn","meaning":"새벽"},{"no":327,"day":22,"word":"anytime","meaning":"언제든지"},{"no":328,"day":22,"word":"nothing","meaning":"아무것도[단 하나도] (아닌 것)"},{"no":329,"day":22,"word":"fail","meaning":"낙제, 불합격/ 실패하다, ...하지 못하다"},{"no":330,"day":22,"word":"honest","meaning":"정직한"},{"no":331,"day":23,"word":"best","meaning":"최상[최고]의, 가장 알맞은[좋은]/ 가장, 최고"},{"no":332,"day":23,"word":"won't","meaning":"<will not의 축약형> ...이지[하지] 않을 것이다"},{"no":333,"day":23,"word":"secret","meaning":"비밀, 비결, 비법/ 은밀한, 비밀스러운"},{"no":334,"day":23,"word":"anyone","meaning":"누구, 아무/ 누구든지"},{"no":335,"day":23,"word":"form","meaning":"종류, 유형, 양식/ 방식[형태]/ 구성하다[형성시키다]"},{"no":336,"day":23,"word":"lost","meaning":"<lose의 과거형> 잃었다, 빼았겼다, 졌다"},{"no":337,"day":23,"word":"memory","meaning":"기억(력), 추억, 회상"},{"no":338,"day":23,"word":"nature","meaning":"자연/ 천성, 본성, 본질/ 천성, 본성"},{"no":339,"day":23,"word":"switch","meaning":"스위치/전화[하다], 바뀌다"},{"no":340,"day":23,"word":"dentist","meaning":"치과 의사"},{"no":341,"day":23,"word":"role","meaning":"역할[기능], 배역"},{"no":342,"day":23,"word":"stage","meaning":"단계[시기]/무대"},{"no":343,"day":23,"word":"topic","meaning":"화제, 주제"},{"no":344,"day":23,"word":"member","meaning":"구성원[일원/회원]"},{"no":345,"day":23,"word":"prepare","meaning":"준비하다"},{"no":346,"day":24,"word":"block","meaning":"(단단한) 사각형 덩어리/ 구역, 단지/ 막다, 차단하다"},{"no":347,"day":24,"word":"nervous","meaning":"불안해 하는, 긴장한, 예민한"},{"no":348,"day":24,"word":"firefighter","meaning":"소방관"},{"no":349,"day":24,"word":"save","meaning":"(손상·손실 등에서)구하다/ 저축하다, 절약하다"},{"no":350,"day":24,"word":"thousand","meaning":"천, 1000"},{"no":351,"day":24,"word":"triple","meaning":"3자[개]로 이뤄진, 3배의/3배로 만들다"},{"no":352,"day":24,"word":"clever","meaning":"똑똑한, 영리한/기발한, 재치 있는"},{"no":353,"day":24,"word":"danger","meaning":"위험[위협] (요소)"},{"no":354,"day":24,"word":"factory","meaning":"공장"},{"no":355,"day":24,"word":"neighbor","meaning":"이웃(사람), 가까이 있는 사람[것]"},{"no":356,"day":24,"word":"offer","meaning":"제의[제안/제공](하다)"},{"no":357,"day":24,"word":"solve","meaning":"풀다[해결하다]"},{"no":358,"day":24,"word":"pocket","meaning":"주머니[포켓]"},{"no":359,"day":24,"word":"asleep","meaning":"잠이 든, 자고 있는"},{"no":360,"day":24,"word":"daily","meaning":"매일의, 매일"},{"no":361,"day":25,"word":"join","meaning":"연결하다[되다], 잇다/ 가입[입회/입사/가담]하다"},{"no":362,"day":25,"word":"later","meaning":"나중에, 후[뒤]에/ 늦은/ 잘가[또봐]!"},{"no":363,"day":25,"word":"soon","meaning":"곧[빨리], 머지않아, 이내"},{"no":364,"day":25,"word":"evening","meaning":"저녁[밤/야간]"},{"no":365,"day":25,"word":"each","meaning":"각각[각자](의)"},{"no":366,"day":25,"word":"purple","meaning":"자주색의"},{"no":367,"day":25,"word":"palace","meaning":"궁전, 대저택"},{"no":368,"day":25,"word":"promise","meaning":"약속(하다); 가능성, 장래성/징조"},{"no":369,"day":25,"word":"mine","meaning":"<I의 소유대명사> 나의 것"},{"no":370,"day":25,"word":"collect","meaning":"모으다[모이다/쌓이다/ 수집하다]"},{"no":371,"day":25,"word":"monthly","meaning":"매월(의), 다달이"},{"no":372,"day":25,"word":"chopsticks","meaning":"젓가락"},{"no":373,"day":25,"word":"human","meaning":"인간[사람](의); 인간적인"},{"no":374,"day":25,"word":"value","meaning":"가치(관), 중요성, 값/ 가치 있게 여기다"},{"no":375,"day":25,"word":"nation","meaning":"국가, 나라"},{"no":376,"day":26,"word":"still","meaning":"아직(도), 여전히 / 훨씬[더욱]/ 고요한, 정지한"},{"no":377,"day":26,"word":"chat","meaning":"담소, 이야기, 대화(를 나누다)/(인터넷으로) 채팅하다"},{"no":378,"day":26,"word":"total","meaning":"총, 전체의/ 합계[총액]/ 합계[총]...이 되다"},{"no":379,"day":26,"word":"customer","meaning":"손님, 고객"},{"no":380,"day":26,"word":"balance","meaning":"균형[평형](을 유지하다)/ 잔고, 잔액/저울"},{"no":381,"day":26,"word":"focus","meaning":"집중하다[시키다]/ 초점[중심], 주목"},{"no":382,"day":26,"word":"ours","meaning":"<we의 소유대명사> 우리의 것"},{"no":383,"day":26,"word":"success","meaning":"성공"},{"no":384,"day":26,"word":"successful","meaning":"성공한"},{"no":385,"day":26,"word":"triangle","meaning":"삼각형"},{"no":386,"day":26,"word":"cone","meaning":"원뿔; 콘(아이스크림)"},{"no":387,"day":26,"word":"cube","meaning":"정육면체"},{"no":388,"day":26,"word":"serve","meaning":"(식당 등에서 음식을) 제공하다"},{"no":389,"day":26,"word":"dug","meaning":"<dig의 과거형> (구멍을)팠다, 헤집었다"},{"no":390,"day":26,"word":"scientist","meaning":"과학자"},{"no":391,"day":27,"word":"midnight","meaning":"자정, 밤 열두시, 한밤중"},{"no":392,"day":27,"word":"curious","meaning":"궁금한, 호기심 있는; 기이한"},{"no":393,"day":27,"word":"allow","meaning":"허락[허용/용납]하다"},{"no":394,"day":27,"word":"believe","meaning":"믿다....(라고)생각하다 [여기다]"},{"no":395,"day":27,"word":"public","meaning":"일반인[대중/공공]의/ 일반 사람들, 대중"},{"no":396,"day":27,"word":"machine","meaning":"기계, 기구"},{"no":397,"day":27,"word":"desert","meaning":"떠나다, 버리다; 사막"},{"no":398,"day":27,"word":"popular","meaning":"인기 있는"},{"no":399,"day":27,"word":"contest","meaning":"대회"},{"no":400,"day":27,"word":"fashion","meaning":"유행, 인기/의류업"},{"no":401,"day":27,"word":"area","meaning":"지역, 구역, 분야[부문]/면적"},{"no":402,"day":27,"word":"coach","meaning":"코치, 과외 교사/마차/ 지도하다"},{"no":403,"day":27,"word":"natural","meaning":"자연[천연]의/ 타고난[천부적인]"},{"no":404,"day":27,"word":"accept","meaning":"받아들이다[인정하다/ 수락하다]"},{"no":405,"day":27,"word":"yours","meaning":"<you의 소유대명사> 너의 것"},{"no":406,"day":28,"word":"didn't","meaning":"<did not의 축약형> ...하지 않았다"},{"no":407,"day":28,"word":"even","meaning":"...도[조차]/ 고른 [동일한/ 균등한]/훨씬/짝수의"},{"no":408,"day":28,"word":"hers","meaning":"<she의 소유대명사> 그녀의 것"},{"no":409,"day":28,"word":"yet","meaning":"아직/ 이제[앞으로] (...동안)/ 그렇지만, 그런데도"},{"no":410,"day":28,"word":"whole","meaning":"전체[전부]의, 모든"},{"no":411,"day":28,"word":"woke","meaning":"<wake의 과거형> 깼다, 깨웠다"},{"no":412,"day":28,"word":"spent","meaning":"<spend의 과거형> (돈·시간·에너지·노력 등을)썼다"},{"no":413,"day":28,"word":"choice","meaning":"선택(권)"},{"no":414,"day":28,"word":"grocery","meaning":"식료품 잡화점"},{"no":415,"day":28,"word":"dozen","meaning":"12개짜리 한 묶음, 다스/여러 개, 수십"},{"no":416,"day":28,"word":"fear","meaning":"공포, 두려움/(...을)두려워하다"},{"no":417,"day":28,"word":"rise","meaning":"증가[상승/인상]/ 오르막/ 오르다, 상승하다"},{"no":418,"day":28,"word":"share","meaning":"공유하다; 나누다/ 몫, 지분"},{"no":419,"day":28,"word":"his","meaning":"<he의 소유대명사> 그의 것"},{"no":420,"day":28,"word":"error","meaning":"실수[오류]"},{"no":421,"day":29,"word":"favorite","meaning":"매우 좋아하는 (사람/것)"},{"no":422,"day":29,"word":"helmet","meaning":"헬멧"},{"no":423,"day":29,"word":"wore","meaning":"<wear의 과거형> 입었다"},{"no":424,"day":29,"word":"plus","meaning":"더하기/...뿐만 아니라, ...도 또한"},{"no":425,"day":29,"word":"minus","meaning":"...을 뺀[제외한], 영(0)보다 작은"},{"no":426,"day":29,"word":"brain","meaning":"뇌, 머리, 지능/똑똑한 사람"},{"no":427,"day":29,"word":"protect","meaning":"보호하다, 지키다"},{"no":428,"day":29,"word":"awake","meaning":"깨다[깨우다]/ 잠들지 않은, 깨어 있는"},{"no":429,"day":29,"word":"create","meaning":"창조[창작/창출]하다"},{"no":430,"day":29,"word":"theirs","meaning":"<they의 소유대명사> 그들의 것"},{"no":431,"day":29,"word":"energy","meaning":"에너지 [동력/기운]; 활기"},{"no":432,"day":29,"word":"dangerous","meaning":"위험한"},{"no":433,"day":29,"word":"above","meaning":"...보다 위에 [위로]"},{"no":434,"day":29,"word":"except","meaning":"제외하고는[외에는]"},{"no":435,"day":29,"word":"fit","meaning":"건강한[탄탄한]/알맞은, 어울리는/(어떤 사람·사물에) 맞다"},{"no":436,"day":30,"word":"improve","meaning":"개선하다, 향상시키다"},{"no":437,"day":30,"word":"report","meaning":"알리다[보고하다]; 기록[보고]"},{"no":438,"day":30,"word":"foreign","meaning":"외국의, 대외의"},{"no":439,"day":30,"word":"language","meaning":"말[언어], 말씨; 표현"},{"no":440,"day":30,"word":"decide","meaning":"결정하다[결정짓다]"},{"no":441,"day":30,"word":"mind","meaning":"마음, 정신, 생각/ 언짢아하다, 상관하다"},{"no":442,"day":30,"word":"match","meaning":"경기, 시합/성냥/ 잘 어울리는 사람[것]/ 어울리다"},{"no":443,"day":30,"word":"clear","meaning":"알아듣기 [보기] 쉬운, 분명한/ 치우다"},{"no":444,"day":30,"word":"clearly","meaning":"분명히, 또렷하게"},{"no":445,"day":30,"word":"notice","meaning":"주목, 알아챔/공지 [안내문]/ ...을 알아차리다"},{"no":446,"day":30,"word":"basic","meaning":"기본[근본]적인"},{"no":447,"day":30,"word":"finally","meaning":"마침내, 마지막으로, 최종적으로"},{"no":448,"day":30,"word":"suit","meaning":"정장,...옷[복] (한벌)/(...에게) 편리하다[맞다/괜찮다/어울리다]"},{"no":449,"day":30,"word":"schedule","meaning":"(작업) 일정, 스케줄/일정 [시간 계획]을 잡다"},{"no":450,"day":30,"word":"sentence","meaning":"문장/형벌; (형의) 선고(하다)"}],"sentences":[{"day":1,"en":"I went.","ko":"나는 갔다."},{"day":1,"en":"I went to the cafeteria.","ko":"나는 구내식당에 갔다."},{"day":1,"en":"I went to the cafeteria near the church.","ko":"나는 그 교회 근처에 있는 구내식당에 갔다."},{"day":2,"en":"Accidents happen.","ko":"사고들은 발생한다."},{"day":2,"en":"Accidents sometimes happen.","ko":"사고들은 가끔 발생한다."},{"day":2,"en":"Sudden accidents sometimes happen.","ko":"갑작스러운 사고들은 가끔 발생한다."},{"day":3,"en":"The author became famous.","ko":"작가는 유명해졌다."},{"day":3,"en":"The author suddenly became famous.","ko":"작가는 갑자기 유명해졌다."},{"day":3,"en":"The young author suddenly became famous.","ko":"젊은 작가는 갑자기 유명해졌다."},{"day":4,"en":"I am jogging.","ko":"나는 조깅하는 중이다."},{"day":4,"en":"I am jogging now.","ko":"나는 지금 조깅하는 중이다."},{"day":4,"en":"I am jogging along the path now.","ko":"나는 지금 길을 따라 조깅하고 있다."},{"day":5,"en":"The pilot reduced the speed.","ko":"그 조종사는 속도를 줄였다."},{"day":5,"en":"The pilot changed the direction.","ko":"그 조종사는 방향을 바꾸었다."},{"day":5,"en":"The pilot fixed the engine.","ko":"그 조종사는 엔진을 고쳤다."},{"day":6,"en":"The chef is cooking.","ko":"요리사는 요리하는 중이다."},{"day":6,"en":"The chef is cooking supper.","ko":"요리사는 저녁을 요리하는 중이다."},{"day":6,"en":"The chef is cooking supper with butter.","ko":"요리사는 버터를 가지고 저녁을 요리하는 중이다."},{"day":7,"en":"She is looking.","ko":"그녀는 보고 있는 중이다."},{"day":7,"en":"She is looking at tulips.","ko":"그녀는 튤립을 보고 있는 중이다."},{"day":7,"en":"She is looking at beautiful tulips.","ko":"그녀는 아름다운 튤립을 보고 있는 중이다."},{"day":8,"en":"Seoul is the capital.","ko":"서울은 수도이다."},{"day":8,"en":"Seoul is the capital city.","ko":"서울은 수도 도시이다."},{"day":8,"en":"Seoul is the capital city of Korea.","ko":"서울은 한국의 수도 도시이다."},{"day":9,"en":"He exercises.","ko":"그는 운동을 한다."},{"day":9,"en":"He exercises as usual.","ko":"그는 평소처럼 운동을 한다."},{"day":9,"en":"He exercises around the square as usual.","ko":"그는 평소처럼 광장 주위에서 운동을 한다."},{"day":10,"en":"We knew about our mistakes.","ko":"우리는 우리의 실수들에 대해 알았다."},{"day":10,"en":"We thought about our mistakes.","ko":"우리는 우리의 실수들에 대해 생각했다."},{"day":10,"en":"We understood our problems.","ko":"우리는 우리의 문제들을 이해했다."},{"day":11,"en":"The fire station is far.","ko":"소방서는 멀다."},{"day":11,"en":"The fire station is far away.","ko":"소방서는 멀리 떨어져 있다."},{"day":11,"en":"The fire station is far away from the city hall.","ko":"소방서는 시청에서 멀리 떨어져 있다."},{"day":12,"en":"He is wondering.","ko":"그는 궁금해하고 있다."},{"day":12,"en":"He is wondering about everything.","ko":"그는 모든 것에 대해 궁금해하고 있다."},{"day":12,"en":"He is wondering about everything unusual.","ko":"그는 모든 흔치 않는 것들에 대해 궁금해하고 있다."},{"day":13,"en":"Two princes fought.","ko":"두 왕자가 싸웠다."},{"day":13,"en":"Two princes fought for the princess.","ko":"두 왕자가 공주를 두고 싸웠다."},{"day":13,"en":"Two princes fought for the pretty princess.","ko":"두 왕자가 예쁜 공주를 두고 싸웠다."},{"day":14,"en":"Did you sleep?","ko":"너는 잠을 잤니?"},{"day":14,"en":"Did you sleep last night?","ko":"너는 어젯밤에 잠을 잤니?"},{"day":14,"en":"Did you sleep like a log last night?","ko":"너는 어젯밤에 통나무처럼 잠을 푹 잤니?"},{"day":15,"en":"Whose items are those?","ko":"그것들은 누구의 물건이니?"},{"day":15,"en":"Which season do you prefer?","ko":"너는 어느 계절을 더 좋아하니?"},{"day":15,"en":"How many messages did you delete?","ko":"너는 얼마나 많은 메시지를 지웠니?"},{"day":16,"en":"We are looking for someone.","ko":"우리는 누군가를 찾는 중이다."},{"day":16,"en":"We are looking for someone skillful.","ko":"우리는 능숙한 누군가(사람)를 찾는 중이다."},{"day":16,"en":"We are looking for someone skillful and cheerful.","ko":"우리는 능숙하고 활기찬 누군가를 찾는 중이다."},{"day":17,"en":"The students brought their dictionaries.","ko":"그 학생들은 그들의 사전을 가져왔다."},{"day":17,"en":"The students brought their dictionaries in their backpacks.","ko":"그 학생들은 그들의 가방 안에 그들의 사전을 가져왔다."},{"day":17,"en":"The students brought their English dictionaries in their backpacks.","ko":"그 학생들은 그들의 가방 안에 그들의 영어 사전을 가져왔다."},{"day":18,"en":"Are they discussing the issue?","ko":"그들은 그 문제를 토론하는 중이니?"},{"day":18,"en":"Are they discussing the important issue?","ko":"그들은 그 중요한 문제를 토론하는 중이니?"},{"day":18,"en":"Are they discussing the important issue again?","ko":"그들은 그 중요한 문제를 다시 토론하는 중이니?"},{"day":19,"en":"She pressed the button.","ko":"그녀는 버튼을 눌렀다."},{"day":19,"en":"She pressed the button in the elevator.","ko":"그녀는 엘리베이터 안에서 버튼을 눌렀다."},{"day":19,"en":"She pressed the close button in the elevator.","ko":"그녀는 엘리베이터 안에서 닫힘 버튼을 눌렀다."},{"day":20,"en":"They saw her among other people.","ko":"그들은 다른 사람들 사이에서 그녀를 보았다."},{"day":20,"en":"They met her in front of the elevator.","ko":"그들은 엘리베이터 앞에서 그녀를 만났다."},{"day":20,"en":"They saw her across from the street.","ko":"그들은 길 건너편에서 그녀를 보았다."},{"day":21,"en":"Who taught Spanish?","ko":"누가 스페인어를 가르쳤니?"},{"day":21,"en":"Who taught you Spanish?","ko":"누가 너에게 스페인어를 가르쳤니?"},{"day":21,"en":"Who taught you Spanish like a native speaker?","ko":"누가 너를 원어민처럼 스페인어를 가르쳤니?"},{"day":22,"en":"I will complete this.","ko":"나는 이것을 완료할 것이다."},{"day":22,"en":"I will complete this task.","ko":"나는 이 일(과업)을 완료할 것이다."},{"day":22,"en":"I will complete this task by tomorrow.","ko":"나는 이 일(과업)을 내일까지 완료할 것이다."},{"day":23,"en":"My friend won't tell anyone.","ko":"내 친구는 아무에게도 말하지 않을 것이다."},{"day":23,"en":"My friend won't tell anyone my secret.","ko":"내 친구는 아무에게도 내 비밀을 말하지 않을 것이다."},{"day":23,"en":"My best friend won't tell anyone my secret.","ko":"내 가장 친한 친구는 아무에게도 내 비밀을 말하지 않을 것이다."},{"day":24,"en":"Firefighters saved kids.","ko":"소방관들은 아이들을 구했다."},{"day":24,"en":"Firefighters saved kids in danger.","ko":"소방관들은 위험에 처한 아이들을 구했다."},{"day":24,"en":"Firefighters saved thousands of kids in danger.","ko":"소방관들은 위험에 처한 수천 명의 아이들을 구했다."},{"day":25,"en":"Will you join us for lunch soon?","ko":"너는 우리와의 점심 식사에 곧 합류 할 거니?"},{"day":25,"en":"Will you visit us for tea later?","ko":"너는 나중에 차를 위해(마시러) 우리를 방문할 거니?"},{"day":25,"en":"Will you invite us for dinner this evening?","ko":"너는 오늘 저녁 우리를 저녁 식사에 초대할 거니?"},{"day":26,"en":"Is she chatting?","ko":"그녀는 수다를 떨고 있니?"},{"day":26,"en":"Is she chatting on the phone?","ko":"그녀는 전화로 수다를 떨고 있니?"},{"day":26,"en":"Is she still chatting on the phone?","ko":"그녀는 아직도 전화로 수다를 떨고 있니?"},{"day":27,"en":"My sister will be home.","ko":"내 여동생은 집에 올 것이다."},{"day":27,"en":"My sister will be home before midnight.","ko":"내 여동생은 자정 전에 집에 올 것이다."},{"day":27,"en":"My sister will be home right before midnight.","ko":"내 여동생은 자정 직전에 집에 올 것이다."},{"day":28,"en":"The price didn't rise.","ko":"가격이 오르지 않았다."},{"day":28,"en":"The price didn't rise this week.","ko":"가격이 이번 주에 오르지 않았다."},{"day":28,"en":"The price didn't rise this week at our grocery store.","ko":"우리 식료품 가게에서는 이번 주에 가격이 오르지 않았다."},{"day":29,"en":"This will protect your brain.","ko":"이것은 너의 뇌를 보호할 것이다."},{"day":29,"en":"This helmet will protect your brain.","ko":"이 헬멧은 너의 뇌를 보호해 줄 것이다."},{"day":29,"en":"This helmet will protect your brain from danger.","ko":"이 헬멧은 위험으로부터 너의 뇌를 보호해 줄 것이다."},{"day":30,"en":"Did he notice the schedule change?","ko":"그는 일정 변경을 알아챘니?"},{"day":30,"en":"Did he explain the answer clearly?","ko":"그는 답을 분명하게 설명했니?"},{"day":30,"en":"Did he improve his foreign language skills?","ko":"그는 그의 외국어 실력을 향상시켰니?"}]}};
+
+    // =========================================================================
+    // 2. 구글 시트 연동 설정 (기존 DB 시트 호환)
+    // =========================================================================
+    const SHEET_ID = "1TqBr-qeVgGLbHLNp0gPPNFeek1UfKJ7o-t-XdybPTvg";
+    const STUDENTS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Students`;
+    const ANSWERS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Answers`;
+    const APPS_SCRIPT_URL = "";
+
+    // 일정 앵커 상수
+    const SCHEDULE = {
+      vacation_subin_seoha: "2027-01-05",
+      vacation_soyul: "2027-01-08",
+      start_subin_seoha: "2027-01-06",
+      start_soyul: "2027-01-11",
+      kiriari_start: "2027-01-11",
+      kiriari_end: "2027-02-16",
+      lunar_start: "2027-02-06",
+      lunar_end: "2027-02-09",
+      competition: "2027-02-20"
+    };
+
+    const DEFAULT_DAUGHTERS = [
+      {
+        id: "D01",
+        name: "신소율",
+        grade: "중1",
+        voca_stage: "Stage 4",
+        voca_step: "Stage 4 셀프 테스트 점검 + 능률보카 중학 어원편",
+        reading_course: "수능딥독 1 워크북",
+        start_date: SCHEDULE.start_soyul,
+        current_day: 1,
+        themeBadge: "bg-pink-100 text-pink-800 border-pink-200"
+      },
+      {
+        id: "D02",
+        name: "신수빈",
+        grade: "초5",
+        voca_stage: "Stage 4",
+        voca_step: "Stage 3 마무리 → Stage 4 도전 (4~5회독)",
+        reading_course: "EBSe 따라만 오세요 펀리딩 Step Up!",
+        start_date: SCHEDULE.start_subin_seoha,
+        current_day: 1,
+        themeBadge: "bg-emerald-100 text-emerald-800 border-emerald-200"
+      },
+      {
+        id: "D03",
+        name: "신서하",
+        grade: "초4",
+        voca_stage: "Stage 1",
+        voca_step: "Stage 1 첫 도전 · 스펠링 집중 (3~4회독)",
+        reading_course: "EBSe Fun Reading Starts Here!",
+        start_date: SCHEDULE.start_subin_seoha,
+        current_day: 1,
+        themeBadge: "bg-amber-100 text-amber-800 border-amber-200"
+      }
+    ];
+
+    // 과목별 독립 진도 기본값 (날짜 자동 증가 금지! 오직 [오늘 완료] 클릭 시 증가)
+    const DEFAULT_PROGRESS = {
+      D01: {
+        voca_s4_test: 1,       // 1~10 (3일치 1장) -> 11~15 오답 재확인
+        voca_neung: 1,         // 능률보카 중학 어원편 Day 1~
+        gukpul_book: 1,        // 1~20권
+        gukpul_day: 1,         // 1~5일차
+        deepdok_unit: 1        // 1~30지문 (p.2~91)
+      },
+      D02: {
+        voca_phase: "s3_wrap", // s3_wrap | s4_wb | s4_test | s4_final
+        voca_s3_wrap: 1,       // 1~3 (Stage 3 셀프 남은 분량 마무리)
+        voca_s4_wb: 1,         // 1~15 (하루 2일치 × 15일)
+        voca_s4_test: 1,       // 1~10 (하루 3일치 1장 × 10장)
+        voca_s4_final: 1,      // 1~3 (★·오답 최종 재시험)
+        gukpul_book: 1,        // 1~20권
+        gukpul_day: 1,         // 1~5일차
+        funreading_ep: 1,      // Story 1 Diamond the Deer ~
+        funreading_mode: "normal" // start | normal | finish
+      },
+      D03: {
+        voca_phase: "wb",      // wb | test | final
+        voca_wb: 1,            // 1~15 (하루 2일치 × 15일)
+        voca_test: 1,          // 1~10 (하루 3일치 1장 × 10장)
+        voca_final: 1,         // 1~8 (★·오답 집중 백지 받아쓰기)
+        gukpul_book: 1,        // 1~20권
+        gukpul_day: 1,         // 1~5일차
+        funreading_ep: 1,      // 모음 집중 Aa->Ee->Ii->Oo->Uu 이후 자음 순
+        bappa_page: 1          // 바빠 초등 영어 일기 쓰기
+      }
+    };
+
+    const FUN_READING_SEOHA_ORDER = [
+      "Aa (모음 집중)", "Ee (모음 집중)", "Ii (모음 집중)", "Oo (모음 집중)", "Uu (모음 집중)",
+      "Bb", "Cc", "Dd", "Ff", "Gg", "Hh", "Jj", "Kk", "Ll", "Mm",
+      "Nn", "Pp", "Qq", "Rr", "Ss", "Tt", "Vv", "Ww", "Xx", "Yy", "Zz"
+    ];
+
+    let daughters = JSON.parse(JSON.stringify(DEFAULT_DAUGHTERS));
+    let sheetAnswerRows = [];
+    let activeUser = null;
+
+    // 날짜 유틸
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    const weekDays = ["일", "월", "화", "수", "목", "금", "토"];
+    const dow = today.getDay(); // 0=일, 1=월 ... 6=토
+    const dowKr = weekDays[dow];
+
+    function daysBetween(fromStr, toStr) {
+      const a = new Date(fromStr + "T00:00:00");
+      const b = new Date(toStr + "T00:00:00");
+      return Math.round((b - a) / 86400000);
+    }
+
+    function getWeekdayCountBetween(startStr, endStr, allowedDays) {
+      const start = new Date(startStr + "T00:00:00");
+      const end = new Date(endStr + "T00:00:00");
+      if (end < start) return 0;
+      let count = 0;
+      const cur = new Date(start);
+      while (cur <= end) {
+        if (allowedDays.includes(cur.getDay())) count++;
+        cur.setDate(cur.getDate() + 1);
+      }
+      return count;
+    }
+
+    function isDateInRange(dateStr, startStr, endStr) {
+      return dateStr >= startStr && dateStr <= endStr;
+    }
+
+    function initDateBadges() {
+      document.getElementById("todayBadge").textContent = `${today.getMonth()+1}/${today.getDate()}(${dowKr})`;
+      const dLeft = daysBetween(todayStr, SCHEDULE.competition);
+      const dLabel = dLeft > 0 ? `대회 D-${dLeft}` : (dLeft === 0 ? "대회 D-DAY!" : `대회 +${Math.abs(dLeft)}일`);
+      document.getElementById("compDdayBadge").textContent = dLabel;
+      document.getElementById("scheduleCompDday").textContent = dLabel;
+
+      if (isDateInRange(todayStr, SCHEDULE.lunar_start, SCHEDULE.lunar_end)) {
+        document.getElementById("scheduleNoticeText").textContent = "🧧 설 연휴 기간(2/6~2/9) · 휴식 및 밀린 분량 보충 주간이에요!";
+      } else if (isDateInRange(todayStr, SCHEDULE.kiriari_start, SCHEDULE.kiriari_end)) {
+        document.getElementById("scheduleNoticeText").textContent = "📚 키리아리 진행 중(08:50 대기실 · 09:00~10:00) · " + dLabel;
+      }
+    }
+
+    function toggleScheduleBar() {
+      const grid = document.getElementById("scheduleDetailGrid");
+      const icon = document.getElementById("scheduleToggleIcon");
+      const hidden = grid.classList.toggle("hidden");
+      icon.textContent = hidden ? "펼치기 ▾" : "접기 ▴";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    // =========================================================================
+    // 3. localStorage 헬퍼 (과목별 독립 진도 · 일별 체크 · 오답 별표 · 독서 기록)
+    // =========================================================================
+    function getAllProgress() {
+      const saved = JSON.parse(localStorage.getItem("daughters_progress_v2") || "{}");
+      const merged = JSON.parse(JSON.stringify(DEFAULT_PROGRESS));
+      Object.keys(saved).forEach(id => {
+        if (!merged[id]) merged[id] = {};
+        Object.assign(merged[id], saved[id]);
+      });
+      return merged;
+    }
+
+    function getUserProgress(id) {
+      return getAllProgress()[id] || {};
+    }
+
+    function updateProgress(id, patch, msg) {
+      const all = JSON.parse(localStorage.getItem("daughters_progress_v2") || "{}");
+      all[id] = { ...(DEFAULT_PROGRESS[id] || {}), ...(all[id] || {}), ...patch };
+      localStorage.setItem("daughters_progress_v2", JSON.stringify(all));
+      if (APPS_SCRIPT_URL) {
+        fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({ id, progress: all[id], updated: new Date().toISOString() })
+        }).catch(() => {});
+      }
+      if (msg) showToast(msg);
+      if (activeUser && activeUser.id === id) renderDashboard();
+      else renderHome();
+    }
+
+    function getCheckMap() {
+      return JSON.parse(localStorage.getItem("daughters_checks") || "{}");
+    }
+
+    function checkKey(id, keyId) {
+      return `${todayStr}_${id}_${keyId}`;
+    }
+
+    function isCheckedToday(id, keyId) {
+      return !!getCheckMap()[checkKey(id, keyId)];
+    }
+
+    function toggleCheck(key, el) {
+      const map = getCheckMap();
+      map[key] = el.checked;
+      localStorage.setItem("daughters_checks", JSON.stringify(map));
+      renderDashboard();
+    }
+
+    function renderCheckItem(text, keyId, accent = "emerald") {
+      const key = checkKey(activeUser.id, keyId);
+      const checked = !!getCheckMap()[key];
+      const bgCls = checked ? "bg-emerald-50/75 border-emerald-200" : "bg-stone-50/90 border-stone-200/80 hover:bg-stone-100/70";
+      const txtCls = checked ? "line-through text-slate-400" : "text-slate-800";
+      const accentCls = accent === "rose" ? "accent-rose-600" : (accent === "orange" ? "accent-orange-500" : (accent === "blue" ? "accent-blue-600" : (accent === "violet" ? "accent-violet-600" : "accent-emerald-600")));
+      return `
+        <label class="flex items-start gap-2.5 p-3 rounded-2xl border cursor-pointer transition ${bgCls}">
+          <input type="checkbox" class="mt-0.5 w-4 h-4 sm:w-5 sm:h-5 shrink-0 ${accentCls} rounded"
+            ${checked ? "checked" : ""}
+            onchange="toggleCheck('${key}', this)" />
+          <span class="text-xs sm:text-sm font-medium leading-snug ${txtCls}">${text}</span>
+        </label>
+      `;
+    }
+
+    // 독서 한 줄 기록 저장 (localStorage)
+    function getReadingLog(id, field) {
+      const logs = JSON.parse(localStorage.getItem("daughters_reading_logs") || "{}");
+      return (logs[`${todayStr}_${id}_${field}`] || "");
+    }
+
+    function saveReadingLog(id, field, val) {
+      const logs = JSON.parse(localStorage.getItem("daughters_reading_logs") || "{}");
+      logs[`${todayStr}_${id}_${field}`] = val;
+      localStorage.setItem("daughters_reading_logs", JSON.stringify(logs));
+    }
+
+    // 오답 별표 (daughterId + stage + no)
+    function getStarSet(daughterId, stage) {
+      const all = JSON.parse(localStorage.getItem("daughters_voca_stars") || "{}");
+      return new Set(all[`${daughterId || "HOME"}_${stage}`] || []);
+    }
+
+    function toggleStar(daughterId, stage, no) {
+      const key = `${daughterId || "HOME"}_${stage}`;
+      const all = JSON.parse(localStorage.getItem("daughters_voca_stars") || "{}");
+      const set = new Set(all[key] || []);
+      if (set.has(no)) set.delete(no);
+      else set.add(no);
+      all[key] = Array.from(set).sort((a, b) => a - b);
+      localStorage.setItem("daughters_voca_stars", JSON.stringify(all));
+      renderAnswerModalBody();
+    }
+
+    // 참고용 목표 페이스 계산 (절대 진도를 자동 변경하지 않고 배지로만 안내)
+    function calcPaceDay(startDateStr, allowedDays) {
+      if (todayStr < startDateStr) return 0; // 아직 실전 시작 전
+      return getWeekdayCountBetween(startDateStr, todayStr, allowedDays);
+    }
+
+    function paceBadgeHtml(label, paceDay) {
+      if (paceDay <= 0) {
+        return `<span class="text-[10px] sm:text-[11px] font-bold text-slate-500 bg-stone-100 border border-stone-200 px-2 py-0.5 rounded-full">목표 페이스: 시작 전</span>`;
+      }
+      return `<span class="text-[10px] sm:text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">목표 페이스: ${label} ${paceDay}</span>`;
+    }
+
+    // 공통 모듈 컨트롤 바
+    function moduleControlsHtml(onPrev, onComplete, onNext, completeLabel = "오늘 완료") {
+      return `
+        <div class="flex items-center gap-2 pt-2">
+          <button type="button" onclick="${onPrev}" class="px-3 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold transition shrink-0">
+            ◀ 이전
+          </button>
+          <button type="button" onclick="${onComplete}" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+            ✅ ${completeLabel}
+          </button>
+          <button type="button" onclick="${onNext}" class="px-3 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold transition shrink-0">
+            다음 ▶
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. CSV 파싱 및 구글 시트 동기화 (실패/미입력 시 내장 DB로 100% 작동)
+    // =========================================================================
+    function parseCSV(csvText) {
+      const lines = csvText.trim().split(/\r?\n/);
+      if (lines.length < 2) return [];
+      const parseRow = (line) => {
+        const res = [];
+        let cur = "";
+        let inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === ',' && !inQ) {
+            res.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        res.push(cur.trim());
+        return res;
+      };
+      const headers = parseRow(lines[0]);
+      return lines.slice(1).map(line => {
+        const cols = parseRow(line);
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (cols[i] || "").trim(); });
+        return obj;
+      });
+    }
+
+    async function init() {
+      initDateBadges();
+      const savedCourse = localStorage.getItem("soyul_deep_course");
+      if (savedCourse) {
+        const soyul = daughters.find(d => d.id === "D01");
+        if (soyul) soyul.reading_course = savedCourse;
+      }
+      renderHome();
+
+      try {
+        const [stRes, ansRes] = await Promise.all([
+          fetch(STUDENTS_CSV_URL),
+          fetch(ANSWERS_CSV_URL)
+        ]);
+        if (stRes.ok) {
+          const parsedSt = parseCSV(await stRes.text()).filter(r => r.id && r.name);
+          if (parsedSt.length > 0) {
+            daughters = DEFAULT_DAUGHTERS.map(def => {
+              const found = parsedSt.find(s => s.id === def.id || s.name === def.name);
+              return found ? {
+                ...def,
+                name: found.name || def.name,
+                reading_course: (def.id === "D01" && savedCourse) ? savedCourse : def.reading_course
+              } : def;
+            });
+          }
+        }
+        if (ansRes.ok) {
+          sheetAnswerRows = parseCSV(await ansRes.text()).filter(r => r.stage && r.word);
+        }
+        document.getElementById("syncStatus").textContent =
+          `✓ 구글 시트 연동 완료 · 내장 DB(1단계 300 / 3단계 360 / 4단계 449단어) 준비됨`;
+        renderHome();
+      } catch (err) {
+        document.getElementById("syncStatus").textContent =
+          `✓ 내장 원천 DB 모드로 실행 중 (1단계 300 · 3단계 360 · 4단계 449단어 / 예문 즉시 열림)`;
+      }
+    }
+
+    // =========================================================================
+    // 5. 홈 화면 렌더링
+    // =========================================================================
+    function renderHome() {
+      const grid = document.getElementById("daughterGrid");
+      grid.innerHTML = "";
+      daughters.forEach(d => {
+        const p = getUserProgress(d.id);
+        let summaryLine = "";
+        let tagRight = "";
+        if (d.id === "D01") {
+          tagRight = `국풀 ${p.gukpul_book}권 · 딥독 ${p.deepdok_unit}`;
+          summaryLine = `Stage 4 점검 · 능률 Day ${p.voca_neung}`;
+        } else if (d.id === "D02") {
+          tagRight = `국풀 ${p.gukpul_book}권 · Story ${p.funreading_ep}`;
+          summaryLine = d.voca_step;
+        } else {
+          tagRight = `국풀 ${p.gukpul_book}권 · 바빠 ${p.bappa_page}일`;
+          summaryLine = d.voca_step;
+        }
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "card-lift bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-200/80 hover:border-amber-400 shadow-sm text-left flex flex-col justify-between min-h-[195px]";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border ${d.themeBadge}">${d.grade} · ${d.voca_stage}</span>
+            <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">${tagRight}</span>
+          </div>
+          <div class="my-4">
+            <h2 class="text-2xl font-extrabold text-slate-900">${d.name}</h2>
+            <p class="text-xs font-semibold text-slate-500 mt-1 leading-snug">${summaryLine}</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-bold text-slate-800 pt-3 border-t border-stone-100">
+            <span>오늘 루틴 열기</span>
+            <span>→</span>
+          </div>
+        `;
+        card.onclick = () => openDashboard(d);
+        grid.appendChild(card);
+      });
+    }
+
+    function openDashboard(daughter) {
+      activeUser = daughter;
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderDashboard();
+    }
+
+    function backToHome() {
+      activeUser = null;
+      document.getElementById("dashboardView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+      renderHome();
+    }
+
+    // =========================================================================
+    // 6. 개인 대시보드 렌더링 (5대 과목 카드)
+    // =========================================================================
+    function renderDashboard() {
+      const d = activeUser;
+      const p = getUserProgress(d.id);
+      const isJan = today.getMonth() === 0; // 1월 (0-indexed)
+      const isFeb = today.getMonth() === 1; // 2월
+      const isKiriariPeriod = isDateInRange(todayStr, SCHEDULE.kiriari_start, SCHEDULE.kiriari_end);
+      const isLunarPeriod = isDateInRange(todayStr, SCHEDULE.lunar_start, SCHEDULE.lunar_end);
+      const isBeforeStart = todayStr < d.start_date;
+
+      document.getElementById("dNameTitle").textContent = `${d.name}의 오늘 루틴`;
+      document.getElementById("dStageBadge").textContent = `${d.grade} · 키리보카 ${d.voca_stage}`;
+      document.getElementById("dStartBadge").textContent = d.id === "D01" ? "실전 시작 1/11(월)" : "실전 시작 1/6(수)";
+      document.getElementById("dSubInfo").textContent = d.voca_step;
+
+      const paceRef = calcPaceDay(d.start_date, d.id === "D01" ? [1,3,5,0] : [1,2,3,4,5]);
+      document.getElementById("dPaceBadge").textContent = paceRef > 0
+        ? `참고 목표 페이스: ${paceRef}일차`
+        : `참고: ${d.start_date.slice(5).replace('-','/')} 시작 예정`;
+
+      // 상단 동적 알림 배너
+      const alertBanner = document.getElementById("periodAlertBanner");
+      if (isLunarPeriod) {
+        alertBanner.className = "rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border bg-purple-50 border-purple-200 text-purple-900";
+        alertBanner.innerHTML = "🧧 오늘은 <b>설 연휴(2/6~2/9)</b> 기간이에요. 푹 쉬거나 밀렸던 오답·과제를 가볍게 보충하세요!";
+        alertBanner.classList.remove("hidden");
+      } else if (isBeforeStart) {
+        alertBanner.className = "rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border bg-amber-50 border-amber-200 text-amber-900";
+        alertBanner.innerHTML = `✨ 아직 실전 시작일(<b>${d.start_date}</b>) 전이에요! 미리 둘러보거나 준비물을 챙겨보세요.`;
+        alertBanner.classList.remove("hidden");
+      } else {
+        alertBanner.classList.add("hidden");
+      }
+
+      // 오늘 완료된 체크 개수 표시
+      const map = getCheckMap();
+      const prefix = `${todayStr}_${d.id}_`;
+      const doneCount = Object.keys(map).filter(k => k.startsWith(prefix) && map[k]).length;
+      document.getElementById("dTotalProgressBadge").textContent = `오늘 체크 ${doneCount}개 완료`;
+
+      renderMathCard(d, isJan, isFeb);
+      renderVocaCard(d, p);
+      renderKoreanCard(d, p);
+      renderEnglishCard(d, p);
+      renderReadingCard(d, p, isKiriariPeriod);
+    }
+
+    // -------------------------------------------------------------------------
+    // 카드 1: 수학
+    // -------------------------------------------------------------------------
+    function renderMathCard(d, isJan, isFeb) {
+      const el = document.getElementById("cardMath");
+      const isSunday = dow === 0;
+      const isSoyul = d.id === "D01";
+      const isSuriDay = [2, 4, 6].includes(dow); // 화·목·토
+      const isTueThu = [2, 4].includes(dow);    // 화·목
+      const isHomeMathDay = [1, 3, 5, 0].includes(dow); // 월·수·금·일
+
+      let soyulExtra = "";
+      if (isSoyul) {
+        let academyBadge = "";
+        if (isTueThu && !isFeb) {
+          academyBadge = `<span class="text-[11px] font-extrabold text-indigo-800 bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-full">1월 화·목 오전 특강(8회) 포함 6시간+</span>`;
+        } else if (isSuriDay) {
+          academyBadge = `<span class="text-[11px] font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-full">수리탐구 검단점 저녁 3시간+${isFeb ? " (2월 특강 없음)" : ""}</span>`;
+        } else {
+          academyBadge = `<span class="text-[11px] font-bold text-slate-600 bg-stone-100 border border-stone-200 px-2.5 py-1 rounded-full">수리탐구: 화·목·토 저녁 3시간+</span>`;
+        }
+
+        soyulExtra = `
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-extrabold text-indigo-900">🏫 수리탐구 검단점 일정</span>
+              ${academyBadge}
+            </div>
+            <p class="text-[11px] text-indigo-800/80">
+              화·목·토 저녁 3시간+ · 1월 화·목 오전 특강 8회 포함(총 6시간+) · 2월 특강 없음
+            </p>
+            ${isHomeMathDay ? `
+              <div class="pt-1">
+                <p class="text-[11px] font-extrabold text-rose-700 mb-1.5">⚡ 오늘(월·수·금·일) 최우선 체크!</p>
+                ${renderCheckItem("<b>전날 수리탐구 과제 · 오답 먼저 끝내기</b>", "math_suri_hw", "rose")}
+              </div>
+            ` : renderCheckItem("수리탐구 수업 출석 및 오늘 배운 핵심 내용 정리하기", "math_suri_class", "blue")}
+          </div>
+        `;
+      }
+
+      el.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-xl flex items-center justify-center">🧮</span>
+            <div>
+              <p class="text-[11px] font-bold text-emerald-600">MATH ROUTINE</p>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">수학 (기상 직후 연산)</h3>
+            </div>
+          </div>
+          ${isSunday
+            ? `<span class="text-xs font-extrabold text-slate-600 bg-stone-100 border border-stone-200 px-3 py-1 rounded-full">일요일 · 쉬는 날(문제 안 뜸)</span>`
+            : `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">월~토 주 6일 루틴</span>`}
+        </div>
+
+        ${isSoyul && isHomeMathDay ? soyulExtra : ""}
+
+        <div class="space-y-2">
+          ${isSunday
+            ? `<div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs sm:text-sm font-medium text-slate-600">
+                😊 일요일은 <b>조안호 연산 앱 쉬는 날</b>이에요. 오늘은 문제가 뜨지 않아요!
+               </div>`
+            : renderCheckItem("아침 기상 직후 <b>「조안호 연산 앱」 20분 이내</b> 완료하기", "math_joanho", "emerald")}
+        </div>
+
+        ${isSoyul && !isHomeMathDay ? soyulExtra : ""}
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 카드 2: 키리보카 (총 30일 · 워크북 하루 2일치×15일 / 셀프 테스트 하루 1장=3일치×10장)
+    // -------------------------------------------------------------------------
+    function renderVocaCard(d, p) {
+      const el = document.getElementById("cardVoca");
+
+      if (d.id === "D03") {
+        // 신서하 (Stage 1 첫 도전, 스펠링 집중)
+        const phase = p.voca_phase || "wb";
+        const wbPace = calcPaceDay("2027-01-06", [1,2,3,4,5]);
+        let bodyHtml = "";
+        let openStage = "Stage 1";
+        let openDay = 1;
+
+        if (phase === "wb") {
+          const step = Number(p.voca_wb) || 1;
+          const dStart = (step - 1) * 2 + 1;
+          const dEnd = Math.min(30, dStart + 1);
+          openDay = dStart;
+          bodyHtml = `
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-sm font-extrabold text-orange-900">1단계 첫 모음 채우기 워크북 · ${step}/15일차 (Day ${dStart}~${dEnd})</span>
+              ${paceBadgeHtml("워크북", Math.min(15, wbPace))}
+            </div>
+            <div class="space-y-2">
+              ${renderCheckItem(`플래시카드: 듣지 않고 먼저 읽은 뒤 소리 확인하기`, "v_s1_flash", "orange")}
+              ${renderCheckItem(`워크북 Day ${dStart}~${dEnd} (하루 2일치): <b>소리 내어 읽으며 모음 채우기</b>`, "v_s1_wb", "orange")}
+              ${renderCheckItem(`모르는·헷갈리는 스펠링 단어에 <b>★표시</b>하기`, "v_s1_star", "orange")}
+            </div>
+            ${moduleControlsHtml(
+              `updateProgress('D03',{voca_wb:Math.max(1,${step}-1)},'워크북 이전 단계로 이동했어요.')`,
+              `completeSeohaVoca('wb',${step})`,
+              `updateProgress('D03',{voca_wb:Math.min(15,${step}+1)},'워크북 다음 단계로 이동했어요.')`,
+              step >= 15 ? "워크북 완주! 셀프 테스트로 넘어가기" : `Day ${dStart}~${dEnd} 완료! 다음으로`
+            )}
+          `;
+        } else if (phase === "test") {
+          const t = Number(p.voca_test) || 1;
+          const dStart = (t - 1) * 3 + 1;
+          const dEnd = Math.min(30, dStart + 2);
+          openDay = dStart;
+          bodyHtml = `
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-sm font-extrabold text-orange-900">1단계 셀프 테스트 · ${t}/10장 (Day ${dStart}~${dEnd})</span>
+              ${paceBadgeHtml("셀프테스트", Math.min(10, Math.max(0, calcPaceDay("2027-01-27", [1,2,3,4,5]))))}
+            </div>
+            <div class="space-y-2">
+              ${renderCheckItem(`셀프 테스트 ${t}장 (Day ${dStart}~${dEnd}) 풀기`, "v_s1_t1", "orange")}
+              ${renderCheckItem(`아래 [채점용 답지 보기]로 채점하고 틀린 단어 ★표시하기`, "v_s1_t2", "orange")}
+              ${renderCheckItem(`틀린 단어는 <b>소리 듣고 백지에 3번씩</b> 쓰기`, "v_s1_t3", "orange")}
+            </div>
+            ${moduleControlsHtml(
+              `updateProgress('D03',{voca_test:Math.max(1,${t}-1)},'이전 테스트 장으로 이동했어요.')`,
+              `completeSeohaVoca('test',${t})`,
+              `updateProgress('D03',{voca_test:Math.min(10,${t}+1)},'다음 테스트 장으로 이동했어요.')`,
+              t >= 10 ? "10장 완주! 파이널 백지 받아쓰기로" : `${t}장 완료! 다음 장으로`
+            )}
+          `;
+        } else {
+          const f = Number(p.voca_final) || 1;
+          bodyHtml = `
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-sm font-extrabold text-rose-900">파이널 ★·오답 집중 백지 받아쓰기 (3~4회독) · ${f}회차</span>
+              <span class="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">2/12~2/19 집중</span>
+            </div>
+            <div class="space-y-2">
+              ${renderCheckItem(`[채점용 답지 보기]에서 <b>★ 오답만</b> 켜고 소리 들으며 백지 받아쓰기`, "v_s1_f1", "orange")}
+              ${renderCheckItem(`또 틀린 단어만 형광펜 표시 후 5번씩 눈·손으로 각인하기`, "v_s1_f2", "orange")}
+            </div>
+            ${moduleControlsHtml(
+              `updateProgress('D03',{voca_final:Math.max(1,${f}-1)},'이전 회차로 이동했어요.')`,
+              `updateProgress('D03',{voca_final:${f}+1},'파이널 ${f}회차 완료! 대단해요!')`,
+              `updateProgress('D03',{voca_final:${f}+1},'다음 회차로 이동했어요.')`,
+              `${f}회차 완료!`
+            )}
+          `;
+        }
+
+        el.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-orange-100 text-xl flex items-center justify-center">🗂️</span>
+              <div>
+                <p class="text-[11px] font-bold text-orange-600">KIRI VOCA · 총 30일(300단어)</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">키리보카 1단계 (스펠링 집중)</h3>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full">3~4회독 전략</span>
+          </div>
+
+          <!-- 단계 전환 탭 -->
+          <div class="grid grid-cols-3 gap-1.5 bg-orange-50/70 p-1 rounded-2xl border border-orange-200/80 text-[11px] font-bold">
+            <button type="button" onclick="updateProgress('D03',{voca_phase:'wb'})" class="py-2 rounded-xl transition ${phase==='wb'?'bg-white text-orange-900 shadow-sm':'text-orange-700/70 hover:text-orange-900'}">1/6~1/26<br/>워크북(15일)</button>
+            <button type="button" onclick="updateProgress('D03',{voca_phase:'test'})" class="py-2 rounded-xl transition ${phase==='test'?'bg-white text-orange-900 shadow-sm':'text-orange-700/70 hover:text-orange-900'}">1/27~2/11<br/>셀프(10장)</button>
+            <button type="button" onclick="updateProgress('D03',{voca_phase:'final'})" class="py-2 rounded-xl transition ${phase==='final'?'bg-white text-rose-800 shadow-sm':'text-orange-700/70 hover:text-orange-900'}">2/12~2/19<br/>★백지 받아쓰기</button>
+          </div>
+
+          ${bodyHtml}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="openAnswerModal('${openStage}', ${openDay})" class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">
+              ✅ 채점용 답지 보기 (1단계)
+            </button>
+            <a href="https://geomdanfirst.github.io/kirivoca/kirivoca_flashcards_stage1.html" target="_blank"
+               class="py-3 px-4 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-center text-xs sm:text-sm font-extrabold transition">
+              📲 1단계 플래시카드 열기 →
+            </a>
+          </div>
+          <button type="button" onclick="showToast('첫글자 Day 29~30을 마치면 첫 모음 채우기(1~15일차)로 넘어가요!')"
+             class="w-full py-2.5 px-4 rounded-xl bg-orange-50 border border-orange-200 text-orange-800 text-xs font-bold hover:bg-orange-100 transition">
+            ✏️ 첫글자 → 첫 모음 전환 안내
+          </button>
+        `;
+      } else if (d.id === "D02") {
+        // 신수빈 (Stage 3 마무리 → Stage 4 도전, 4~5회독)
+        const phase = p.voca_phase || "s3_wrap";
+        const isFriday = dow === 5;
+        let bodyHtml = "";
+        let openStage = "Stage 4";
+        let openDay = 1;
+
+        if (phase === "s3_wrap") {
+          const w = Number(p.voca_s3_wrap) || 1;
+          openStage = "Stage 3";
+          openDay = 25;
+          bodyHtml = `
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-sm font-extrabold text-orange-900">Stage 3 셀프 남은 분량 마무리 · ${w}/3일차</span>
+              <span class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">1/6~1/8 완료 목표</span>
+            </div>
+            <div class="space-y-2">
+              ${renderCheckItem("Stage 3 셀프 테스트 남은 분량(3~4일치) 마무리하기", "v_s2_w1", "orange")}
+              ${renderCheckItem("[채점용 답지 보기(3단계)]로 채점하고 약점 단어 ★표시하기", "v_s2_w2", "orange")}
+              ${renderCheckItem("Stage 3 <b>약점 리스트 1장</b> 깔끔하게 정리하기", "v_s2_w3", "orange")}
+            </div>
+            ${moduleControlsHtml(
+              `updateProgress('D02',{voca_s3_wrap:Math.max(1,${w}-1)},'이전으로 이동했어요.')`,
+              `completeSubinVoca('s3_wrap',${w})`,
+              `updateProgress('D02',{voca_s3_wrap:Math.min(3,${w}+1)},'다음으로 이동했어요.')`,
+              w >= 3 ? "Stage 3 마무리 끝! Stage 4 워크북으로" : `${w}/3일차 완료!`
+            )}
+          `;
+        } else if (phase === "s4_wb") {
+          const step = Number(p.voca_s4_wb) || 1;
+          const dStart = (step - 1) * 2 + 1;
+          const dEnd = Math.min(30, dStart + 1);
+          openStage = "Stage 4";
+          openDay = dStart;
+          bodyHtml = `
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-sm font-extrabold text-orange-900">Stage 4 워크북 · ${step}/15일차 (Day ${dStart}~${dEnd})</span>
+              ${paceBadgeHtml("워크북", Math.min(15, Math.max(0, calcPaceDay("2027-01-11", [1,2,3,4,5]))))}
+            </div>
+            ${isFriday ? `<div class="bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold text-amber-900">🌟 금요일 2회독 데이! 5~10분 동안 이번 주 ★단어를 입으로 빠르게 재확인해요.</div>` : ""}
+            <div class="space-y-2">
+              ${renderCheckItem(`Stage 4 워크북 Day ${dStart}~${dEnd} (하루 2일치) 풀기`, "v_s2_wb1", "orange")}
+              ${renderCheckItem(`모르는·헷갈리는 단어에 <b>★표시</b>하기 (월~목 집중)`, "v_s2_wb2", "orange")}
+              ${renderCheckItem(`금요일 5~10분 <b>★단어 입으로 재확인</b> (=2회독)`, "v_s2_wb3", "orange")}
+            </div>
+            ${moduleControlsHtml(
+              `updateProgress('D02',{voca_s4_wb:Math.max(1,${step}-1)},'워크북 이전 단계로 이동했어요.')`,
+              `completeSubinVoca('s4_wb',${step})`,
+              `updateProgress('D02',{voca_s4_wb:Math.min(15,${step}+1)},'워크북 다음 단계로 이동했어요.')`,
+              step >= 15 ? "워크북 완주! 셀프 테스트로" : `Day ${dStart}~${dEnd} 완료!`
+            )}
+          `;
+        } else if (phase === "s4_test") {
+          const t = Number(p.voca_s4_test) || 1;
+          const dStart = (t - 1) * 3 + 1;
+          const dEnd = Math.min(30, dStart + 2);
+          openStage = "Stage 4";
+          openDay = dStart;
+          bodyHtml = `
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-sm font-extrabold text-orange-900">Stage 4 셀프 테스트 · ${t}/10장 (Day ${dStart}~${dEnd})</span>
+              ${paceBadgeHtml("셀프", Math.min(10, Math.max(0, calcPaceDay("2027-02-01", [1,2,3,4,5]))))}
+            </div>
+            <div class="space-y-2">
+              ${renderCheckItem(`Stage 4 셀프 테스트 ${t}장 (Day ${dStart}~${dEnd}) 풀기`, "v_s2_t1", "orange")}
+              ${renderCheckItem(`채점 직후 <b>오답 동그라미</b> 치기 (답지 ☆도 표시)`, "v_s2_t2", "orange")}
+              ${renderCheckItem(`오답 단어 <b>큰소리로 읽기</b> (=3회독)`, "v_s2_t3", "orange")}
+            </div>
+            ${moduleControlsHtml(
+              `updateProgress('D02',{voca_s4_test:Math.max(1,${t}-1)},'이전 장으로 이동했어요.')`,
+              `completeSubinVoca('s4_test',${t})`,
+              `updateProgress('D02',{voca_s4_test:Math.min(10,${t}+1)},'다음 장으로 이동했어요.')`,
+              t >= 10 ? "10장 완주! 파이널 재시험으로" : `${t}장 완료!`
+            )}
+          `;
+        } else {
+          const f = Number(p.voca_s4_final) || 1;
+          openStage = "Stage 4";
+          openDay = 1;
+          bodyHtml = `
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-sm font-extrabold text-rose-900">Stage 4 ★·오답 최종 재시험 (4~5회독) · ${f}회차</span>
+              <span class="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">2/17~2/19 집중</span>
+            </div>
+            <div class="space-y-2">
+              ${renderCheckItem(`[채점용 답지 보기]에서 <b>★ 오답만</b> 모아 최종 재시험`, "v_s2_f1", "orange")}
+              ${renderCheckItem(`또 틀린 단어만 3번씩 소리 내어 쓰고 확인하기`, "v_s2_f2", "orange")}
+            </div>
+            ${moduleControlsHtml(
+              `updateProgress('D02',{voca_s4_final:Math.max(1,${f}-1)},'이전 회차로 이동했어요.')`,
+              `updateProgress('D02',{voca_s4_final:${f}+1},'최종 재시험 ${f}회차 완료!')`,
+              `updateProgress('D02',{voca_s4_final:${f}+1},'다음 회차로 이동했어요.')`,
+              `${f}회차 완료!`
+            )}
+          `;
+        }
+
+        el.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-orange-100 text-xl flex items-center justify-center">🗂️</span>
+              <div>
+                <p class="text-[11px] font-bold text-orange-600">KIRI VOCA · 총 30일(449단어)</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">키리보카 Stage 4 도전</h3>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full">4~5회독 전략</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-orange-50/70 p-1 rounded-2xl border border-orange-200/80 text-[10px] sm:text-[11px] font-bold">
+            <button type="button" onclick="updateProgress('D02',{voca_phase:'s3_wrap'})" class="py-2 rounded-xl transition ${phase==='s3_wrap'?'bg-white text-orange-900 shadow-sm':'text-orange-700/70'}">1/6~1/8<br/>S3 마무리</button>
+            <button type="button" onclick="updateProgress('D02',{voca_phase:'s4_wb'})" class="py-2 rounded-xl transition ${phase==='s4_wb'?'bg-white text-orange-900 shadow-sm':'text-orange-700/70'}">1/11~1/29<br/>S4 워크북</button>
+            <button type="button" onclick="updateProgress('D02',{voca_phase:'s4_test'})" class="py-2 rounded-xl transition ${phase==='s4_test'?'bg-white text-orange-900 shadow-sm':'text-orange-700/70'}">2/1~2/16<br/>S4 셀프(10장)</button>
+            <button type="button" onclick="updateProgress('D02',{voca_phase:'s4_final'})" class="py-2 rounded-xl transition ${phase==='s4_final'?'bg-white text-rose-800 shadow-sm':'text-orange-700/70'}">2/17~2/19<br/>최종 재시험</button>
+          </div>
+
+          ${bodyHtml}
+
+          <button type="button" onclick="openAnswerModal('${openStage}', ${openDay})" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+            ✅ 채점용 답지 보기 (${openStage})
+          </button>
+        `;
+      } else {
+        // 신소율 (Stage 4 복습 점검 + 능률보카 중학 어원편, 별도 카운터)
+        const s4t = Number(p.voca_s4_test) || 1;
+        const dStart = (Math.min(10, s4t) - 1) * 3 + 1;
+        const dEnd = Math.min(30, dStart + 2);
+        const neung = Number(p.voca_neung) || 1;
+        const isFriday = dow === 5;
+
+        el.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-orange-100 text-xl flex items-center justify-center">🗂️</span>
+              <div>
+                <p class="text-[11px] font-bold text-orange-600">VOCA DUAL TRACK</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">키리보카 Stage 4 + 능률보카</h3>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full">병행 루틴</span>
+          </div>
+
+          <!-- (A) 키리보카 Stage 4 셀프 점검 -->
+          <div class="bg-orange-50/50 border border-orange-200/80 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-orange-950">① Stage 4 셀프 테스트 점검 · ${s4t <= 10 ? `${s4t}/10장 (Day ${dStart}~${dEnd})` : `2월 오답 재확인 ${s4t-10}회차`}</span>
+              <span class="text-[10px] font-bold text-orange-800 bg-white border border-orange-200 px-2 py-0.5 rounded-full">월·수·금·일 기준</span>
+            </div>
+            <div class="space-y-2">
+              ${s4t <= 10
+                ? renderCheckItem(`Stage 4 셀프 테스트 ${s4t}장 (Day ${dStart}~${dEnd}) 풀기`, "v_s0_t1", "orange")
+                : renderCheckItem(`2월 오답 재확인: 답지 <b>★ 오답만</b> 다시 테스트하기`, "v_s0_t1", "orange")}
+              ${renderCheckItem(`[채점용 답지 보기] 눌러 채점하고 오답 ☆ 표시하기`, "v_s0_t2", "orange")}
+            </div>
+            ${moduleControlsHtml(
+              `updateProgress('D01',{voca_s4_test:Math.max(1,${s4t}-1)},'Stage 4 이전 단계로 이동했어요.')`,
+              `updateProgress('D01',{voca_s4_test:${s4t}+1},'Stage 4 완료! 다음 단계가 열렸어요.')`,
+              `updateProgress('D01',{voca_s4_test:${s4t}+1},'Stage 4 다음 단계로 이동했어요.')`,
+              s4t <= 10 ? `${s4t}장 완료!` : "오답 재확인 완료!"
+            )}
+            <button type="button" onclick="openAnswerModal('Stage 4', ${dStart})" class="w-full py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">
+              ✅ Stage 4 채점용 답지 보기 (Day ${dStart}~${dEnd})
+            </button>
+          </div>
+
+          <!-- (B) 능률보카 중학 어원편 (별도 카운터 · ◀/▶) -->
+          <div class="bg-amber-50/50 border border-amber-200/80 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-amber-950">② 능률보카 중학 어원편 · Day ${neung}</span>
+              <span class="text-[10px] font-bold text-amber-800 bg-white border border-amber-200 px-2 py-0.5 rounded-full">월~목 1 Day · 금 누적 복습</span>
+            </div>
+            <div class="space-y-2">
+              ${isFriday
+                ? renderCheckItem(`금요일 <b>주간 누적 복습</b> (이번 주 배운 어근·접두사 전체 확인)`, "v_s0_n1", "orange")
+                : renderCheckItem(`Day ${neung} <b>어근·접두사</b> 뜻 이해하며 소리 내어 읽기`, "v_s0_n1", "orange")}
+              ${renderCheckItem(`헷갈리는 파생어 체크 후 예문 1번씩 눈으로 확인하기`, "v_s0_n2", "orange")}
+            </div>
+            ${moduleControlsHtml(
+              `updateProgress('D01',{voca_neung:Math.max(1,${neung}-1)},'능률보카 Day ${Math.max(1,neung-1)}로 이동했어요.')`,
+              `updateProgress('D01',{voca_neung:${neung}+1},'능률보카 Day ${neung} 완료!')`,
+              `updateProgress('D01',{voca_neung:${neung}+1},'능률보카 Day ${neung+1}로 이동했어요.')`,
+              `능률보카 Day ${neung} 완료!`
+            )}
+          </div>
+        `;
+      }
+    }
+
+    function completeSeohaVoca(phase, val) {
+      if (phase === "wb") {
+        if (val >= 15) updateProgress("D03", { voca_phase: "test", voca_test: 1 }, "축하해요! 워크북 완주 → 셀프 테스트로 전환했어요!");
+        else updateProgress("D03", { voca_wb: val + 1 }, `워크북 ${val}일차 완료! 다음 단계로 이동했어요.`);
+      } else if (phase === "test") {
+        if (val >= 10) updateProgress("D03", { voca_phase: "final", voca_final: 1 }, "셀프 테스트 10장 완주! 파이널 백지 받아쓰기 시작!");
+        else updateProgress("D03", { voca_test: val + 1 }, `셀프 테스트 ${val}장 완료!`);
+      }
+    }
+
+    function completeSubinVoca(phase, val) {
+      if (phase === "s3_wrap") {
+        if (val >= 3) updateProgress("D02", { voca_phase: "s4_wb", voca_s4_wb: 1 }, "Stage 3 마무리 끝! 이제 Stage 4 워크북 도전!");
+        else updateProgress("D02", { voca_s3_wrap: val + 1 }, `Stage 3 마무리 ${val}일차 완료!`);
+      } else if (phase === "s4_wb") {
+        if (val >= 15) updateProgress("D02", { voca_phase: "s4_test", voca_s4_test: 1 }, "Stage 4 워크북 완주! 셀프 테스트 10장으로!");
+        else updateProgress("D02", { voca_s4_wb: val + 1 }, `Stage 4 워크북 ${val}일차 완료!`);
+      } else if (phase === "s4_test") {
+        if (val >= 10) updateProgress("D02", { voca_phase: "s4_final", voca_s4_final: 1 }, "Stage 4 셀프 테스트 완주! 최종 재시험 시작!");
+        else updateProgress("D02", { voca_s4_test: val + 1 }, `Stage 4 셀프 테스트 ${val}장 완료!`);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 카드 3: 국어 (국풀나라샤 · 핵심 3원칙 항상 고정 + 1~5일차 세부 체크 분리)
+    // -------------------------------------------------------------------------
+    function renderKoreanCard(d, p) {
+      const el = document.getElementById("cardKorean");
+      const book = Math.min(20, Math.max(1, Number(p.gukpul_book) || 1));
+      const gDay = Math.min(5, Math.max(1, Number(p.gukpul_day) || 1));
+      const isSoyul = d.id === "D01";
+      const paceText = isSoyul
+        ? "중등 기본(총 20권) · 월·수·금·일 주 4일 (1월 2~3권, 2월 3~4권)"
+        : "초등(총 20권) · 주 5일 (주 1권 페이스)";
+
+      const dayTasks = {
+        1: [
+          ["k_d1_1", "개념 읽기 (스스로 이해하며 핵심 표시)"],
+          ["k_d1_2", "문해 훈련 풀기"]
+        ],
+        2: [
+          ["k_d2_1", "지문 다시 읽기"],
+          ["k_d2_2", "명제 판단 (O/X 근거 본문 밑줄)"],
+          ["k_d2_3", "틀린 명제 올바르게 고쳐 쓰기"]
+        ],
+        3: [
+          ["k_d3_1", "지문 읽고 문제 풀기 (<b>채점 보류!</b>)"],
+          ["k_d3_2", "국풀 학습 완료하기"],
+          ["k_d3_3", "채점하기"],
+          ["k_d3_4", "틀린 원인(오답 이유) 직접 글로 적기"]
+        ],
+        4: [
+          ["k_d4_1", "문단 요약하기"],
+          ["k_d4_2", "생선뼈 구조화 그리기"],
+          ["k_d4_3", "자유 글쓰기"]
+        ],
+        5: [
+          ["k_d5_1", "어휘 정리하기"],
+          ["k_d5_2", "맞춤법 확인하기"]
+        ]
+      };
+
+      const gukpulStepCheck = dayTasks[gDay].map(([k, txt]) => renderCheckItem(txt, `${k}_b${book}`, "violet")).join("");
+      const gDayLabels = ["1일차<br/>개념·문해", "2일차<br/>명제판단", "3일차<br/>독해·오답", "4일차<br/>요약·글쓰기", "5일차<br/>어휘·맞춤법"];
+
+      el.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-2xl bg-violet-100 text-xl flex items-center justify-center">📘</span>
+            <div>
+              <p class="text-[11px] font-bold text-violet-600">KOREAN · 국풀나라샤 (5개월 / 20권)</p>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${isSoyul ? "중등 기본" : "초등"} ${book}권 · ${gDay}일차</h3>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-1 rounded-full">${paceText}</span>
+        </div>
+
+        <!-- 핵심 3원칙 항상 고정 -->
+        <div class="bg-violet-50 border border-violet-200 rounded-2xl p-3.5 space-y-1.5">
+          <p class="text-[11px] font-extrabold text-violet-900">📌 국풀나라샤 핵심 3원칙 (항상 지키기!)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px] sm:text-xs font-bold text-violet-950">
+            <div class="bg-white/90 rounded-xl px-2.5 py-2 border border-violet-100">① 해설지 보지 않고 끝까지 스스로 찾기</div>
+            <div class="bg-white/90 rounded-xl px-2.5 py-2 border border-violet-100">② 모든 답 근거 본문 밑줄 치고 쓰기</div>
+            <div class="bg-white/90 rounded-xl px-2.5 py-2 border border-violet-100">③ 틀린 원인 직접 글로 적기</div>
+          </div>
+        </div>
+
+        <!-- 1~5일차 선택 탭 -->
+        <div class="grid grid-cols-5 gap-1 bg-violet-50/60 p-1 rounded-2xl border border-violet-200/70 text-[10px] sm:text-[11px] font-bold">
+          ${gDayLabels.map((lbl, idx) => {
+            const num = idx + 1;
+            return `<button type="button" onclick="updateProgress('${d.id}',{gukpul_day:${num}})" class="py-1.5 rounded-xl leading-tight transition ${gDay===num?'bg-white text-violet-900 shadow-sm':'text-violet-700/70 hover:text-violet-900'}">${lbl}</button>`;
+          }).join("")}
+        </div>
+
+        <div class="space-y-2">${gukpulStepCheck}</div>
+
+        ${moduleControlsHtml(
+          `stepGukpul('${d.id}', -1)`,
+          `stepGukpul('${d.id}', 1, true)`,
+          `stepGukpul('${d.id}', 1)`,
+          gDay === 5 ? `${book}권 완료! ${Math.min(20, book+1)}권으로` : `${gDay}일차 완료! 다음으로`
+        )}
+      `;
+    }
+
+    function stepGukpul(id, delta, isComplete = false) {
+      const p = getUserProgress(id);
+      let book = Number(p.gukpul_book) || 1;
+      let gDay = Number(p.gukpul_day) || 1;
+      gDay += delta;
+      if (gDay > 5) { gDay = 1; book = Math.min(20, book + 1); }
+      if (gDay < 1) {
+        if (book > 1) { book -= 1; gDay = 5; }
+        else { gDay = 1; }
+      }
+      updateProgress(id, { gukpul_book: book, gukpul_day: gDay },
+        isComplete ? `국풀나라샤 ${book}권 ${gDay}일차로 올라갔어요!` : `국풀나라샤 ${book}권 ${gDay}일차로 이동했어요.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 카드 4: 영어 (독해 · 펀리딩 · 라이팅)
+    // -------------------------------------------------------------------------
+    function renderEnglishCard(d, p) {
+      const el = document.getElementById("cardEnglish");
+
+      if (d.id === "D01") {
+        // 신소율: 수능 딥독 Lev.1 워크북 (총 30지문, p.2~91, 1지문 3쪽) + 기존 딥독 1↔2 전환 유지
+        const unit = Math.min(30, Math.max(1, Number(p.deepdok_unit) || 1));
+        const pStart = 2 + (unit - 1) * 3;
+        const pEnd = pStart + 2;
+        const course = d.reading_course || "수능딥독 1 워크북";
+
+        el.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-blue-100 text-xl flex items-center justify-center">📖</span>
+              <div>
+                <p class="text-[11px] font-bold text-blue-600">ENGLISH READING & WRITING</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${course}</h3>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">지문 ${unit}/30 · p.${pStart}~${pEnd}</span>
+          </div>
+
+          <div class="space-y-2">
+            ${renderCheckItem(`① <b>VOCABULARY</b> 풀기 · 모르는 단어 체크하기 (p.${pStart})`, `eng_s0_v_${unit}`, "blue")}
+            ${renderCheckItem(`② <b>WRITING</b> 배열 · 영작 완료하기 (p.${pStart+1})`, `eng_s0_w_${unit}`, "blue")}
+            ${renderCheckItem(`③ <b>TRANSLATION</b> 의미 단위 <b>/</b> 표시 · 해석 쓰기 (p.${pEnd})`, `eng_s0_t_${unit}`, "blue")}
+          </div>
+
+          ${moduleControlsHtml(
+            `updateProgress('D01',{deepdok_unit:Math.max(1,${unit}-1)},'이전 지문으로 이동했어요.')`,
+            `updateProgress('D01',{deepdok_unit:Math.min(30,${unit}+1)},'지문 ${unit} 완료! 다음 지문으로 이동했어요.')`,
+            `updateProgress('D01',{deepdok_unit:Math.min(30,${unit}+1)},'다음 지문으로 이동했어요.')`,
+            `지문 ${unit} 완료! 다음 지문으로`
+          )}
+
+          <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-bold text-blue-800">현재 코스: <b>${course}</b></span>
+            <button type="button" onclick="toggleSoyulCourse()" class="px-3 py-1.5 rounded-xl bg-white border border-blue-300 text-blue-700 text-xs font-extrabold hover:bg-blue-100/50 transition">
+              🔄 딥독 1 워크북 ↔ 딥독 2 전환
+            </button>
+          </div>
+        `;
+      } else if (d.id === "D02") {
+        // 신수빈: EBSe 따라만 오세요 펀리딩 Step Up! + 바빠 영어 일기 + 수요일 18:00 방송댄스
+        const ep = Math.max(1, Number(p.funreading_ep) || 1);
+        const mode = p.funreading_mode || "normal";
+        const isWed = dow === 3;
+        const epLabel = ep === 1 ? "Story 1 · Diamond the Deer" : `Story ${ep}`;
+
+        let modeChecks = "";
+        if (mode === "start") {
+          modeChecks = `
+            ${renderCheckItem("새 책 시작: 표지·제목 보고 내용 예상해보기", "fr_s2_st1", "blue")}
+            ${renderCheckItem("영상 보며 모르는 핵심 단어 3~5개 체크하기", "fr_s2_st2", "blue")}
+            ${renderCheckItem("소리 내어 따라 읽기", "fr_s2_st3", "blue")}
+          `;
+        } else if (mode === "finish") {
+          modeChecks = `
+            ${renderCheckItem("완결 학습자료 출력/열어서 정리 문제 풀기", "fr_s2_fn1", "blue")}
+            ${renderCheckItem("전체 스토리 한 번 더 훑으며 기억에 남는 문장 1개 쓰기", "fr_s2_fn2", "blue")}
+          `;
+        } else {
+          modeChecks = `
+            ${renderCheckItem(`${epLabel} 영상 보며 핵심 표현 듣기`, "fr_s2_nm1", "blue")}
+            ${renderCheckItem("문장 멈추고 입으로 크게 따라 읽기", "fr_s2_nm2", "blue")}
+          `;
+        }
+
+        el.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-blue-100 text-xl flex items-center justify-center">🎬</span>
+              <div>
+                <p class="text-[11px] font-bold text-blue-600">FUN READING & WRITING</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">EBSe 따라만 오세요 펀리딩 Step Up!</h3>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">${epLabel}</span>
+          </div>
+
+          ${isWed
+            ? `<div class="bg-pink-50 border-2 border-pink-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-pink-800">
+                💃 오늘(수요일) 18:00 방송댄스 (50분) 있는 날! 시간 미리 챙겨요!
+               </div>`
+            : `<div class="text-[11px] font-bold text-pink-700 bg-pink-50 border border-pink-200 rounded-xl px-3 py-1.5 inline-block">
+                💃 수요일 18:00 방송댄스 (50분)
+               </div>`}
+
+          <!-- 새 책 시작 / 일반 / 완결 학습자료 탭 -->
+          <div class="grid grid-cols-3 gap-1.5 bg-blue-50/70 p-1 rounded-2xl border border-blue-200/80 text-[11px] font-bold">
+            <button type="button" onclick="updateProgress('D02',{funreading_mode:'start'})" class="py-2 rounded-xl transition ${mode==='start'?'bg-white text-blue-900 shadow-sm':'text-blue-700/70'}">새 책 시작</button>
+            <button type="button" onclick="updateProgress('D02',{funreading_mode:'normal'})" class="py-2 rounded-xl transition ${mode==='normal'?'bg-white text-blue-900 shadow-sm':'text-blue-700/70'}">일반 학습</button>
+            <button type="button" onclick="updateProgress('D02',{funreading_mode:'finish'})" class="py-2 rounded-xl transition ${mode==='finish'?'bg-white text-blue-900 shadow-sm':'text-blue-700/70'}">완결 학습자료</button>
+          </div>
+
+          <div class="space-y-2">${modeChecks}</div>
+
+          ${moduleControlsHtml(
+            `updateProgress('D02',{funreading_ep:Math.max(1,${ep}-1)},'이전 Story로 이동했어요.')`,
+            `updateProgress('D02',{funreading_ep:${ep}+1},'${epLabel} 완료! 다음 Story로 이동했어요.')`,
+            `updateProgress('D02',{funreading_ep:${ep}+1},'다음 Story로 이동했어요.')`,
+            `${epLabel} 완료!`
+          )}
+
+          <!-- 2x2 바로가기 링크 그리드 -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <a href="https://home.ebse.co.kr/funreading2" target="_blank" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-center text-xs font-extrabold transition">
+              📺 펀리딩 Step Up! 열기
+            </a>
+            <a href="https://home.ebse.co.kr/funreading2/replay/3/list?courseId=40046225&stepId=60049279&lectId=60317166" target="_blank" class="py-2.5 px-3 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-900 text-center text-xs font-bold transition">
+              ▶️ 다시보기 목록
+            </a>
+            <a href="https://www.ebse.co.kr" target="_blank" class="py-2.5 px-3 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-900 text-center text-xs font-bold transition">
+              🌐 EBSe 홈페이지
+            </a>
+            <button type="button" onclick="openAnswerModal('Stage 4', 1)" class="py-2.5 px-3 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-900 text-center text-xs font-bold transition">
+              🗂️ 보카 답지 확인
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-stone-100 space-y-2">
+            <p class="text-xs font-extrabold text-slate-700">✏️ 바빠 영어 일기 (2/20 대회 전까지 월·수·금 주 2~3회 가볍게)</p>
+            ${renderCheckItem("바빠 영어 일기 1쪽 가볍게 쓰고 큰소리로 읽어보기", "eng_s2_diary", "blue")}
+          </div>
+        `;
+      } else {
+        // 신서하: EBSe Fun Reading Starts Here! (모음 집중 Aa->Ee->Ii->Oo->Uu 이후 자음 순) + 바빠 초등 영어 일기 쓰기
+        const ep = Math.max(1, Number(p.funreading_ep) || 1);
+        const focusLabel = FUN_READING_SEOHA_ORDER[(ep - 1) % FUN_READING_SEOHA_ORDER.length];
+        const bappa = Math.max(1, Number(p.bappa_page) || 1);
+
+        el.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-2xl bg-blue-100 text-xl flex items-center justify-center">🎬</span>
+              <div>
+                <p class="text-[11px] font-bold text-blue-600">PHONICS & WRITING</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">EBSe Fun Reading Starts Here!</h3>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">순서 ${ep} · ${focusLabel}</span>
+          </div>
+
+          <p class="text-[11px] text-slate-500 bg-blue-50/70 border border-blue-100 rounded-xl px-3 py-2">
+            순서: <b>Aa → Ee → Ii → Oo → Uu</b> (모음 집중) 이후 자음 순서대로 진행해요.
+          </p>
+
+          <div class="space-y-2">
+            ${renderCheckItem(`오늘의 EBSe 영상 <b>${focusLabel}</b> 시청하기`, "eng_s1_vid", "blue")}
+            ${renderCheckItem("나오는 영어 소리·문장 <b>큰소리로 따라 말하기</b>", "eng_s1_speak", "blue")}
+          </div>
+
+          ${moduleControlsHtml(
+            `updateProgress('D03',{funreading_ep:Math.max(1,${ep}-1)},'이전 알파벳 순서로 이동했어요.')`,
+            `updateProgress('D03',{funreading_ep:${ep}+1},'${focusLabel} 완료! 다음 순서로 이동했어요.')`,
+            `updateProgress('D03',{funreading_ep:${ep}+1},'다음 순서로 이동했어요.')`,
+            `${focusLabel} 완료!`
+          )}
+
+          <a href="https://home.ebse.co.kr/funreadingstart/replay/3/list?courseId=10210100&stepId=20011383&lectId=20453258" target="_blank"
+             class="block w-full py-3.5 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-center text-xs sm:text-sm font-extrabold shadow-sm transition">
+            🎬 EBSe Fun Reading Start 바로 열기 →
+          </a>
+
+          <div class="pt-3 border-t border-stone-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">✏️ 《바빠 초등 영어 일기 쓰기》 · ${bappa}일차</span>
+              <span class="text-[10px] font-bold text-slate-500">하루 1~2쪽 또는 월·수·금 주 3회</span>
+            </div>
+            ${renderCheckItem("바빠 초등 영어 일기 쓰기 1~2쪽 완료하기", "eng_s1_bappa", "blue")}
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="updateProgress('D03',{bappa_page:Math.max(1,${bappa}-1)})" class="px-3 py-1.5 rounded-xl bg-stone-100 text-xs font-bold text-slate-700">◀</button>
+              <button type="button" onclick="updateProgress('D03',{bappa_page:${bappa}+1},'바빠 영어 일기 ${bappa}일차 완료!')" class="flex-1 py-1.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-900 text-xs font-extrabold">일기 완료 (+1)</button>
+              <button type="button" onclick="updateProgress('D03',{bappa_page:${bappa}+1})" class="px-3 py-1.5 rounded-xl bg-stone-100 text-xs font-bold text-slate-700">▶</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function toggleSoyulCourse() {
+      const next = (activeUser.reading_course || "").includes("2")
+        ? "수능딥독 1 워크북"
+        : "수능딥독 2";
+      activeUser.reading_course = next;
+      localStorage.setItem("soyul_deep_course", next);
+      showToast(`코스가 '${next}'(으)로 전환되었어요!`);
+      renderDashboard();
+    }
+
+    // -------------------------------------------------------------------------
+    // 카드 5: 독서 (영어 독서 + 한국어 독서)
+    // -------------------------------------------------------------------------
+    function renderReadingCard(d, p, isKiriariPeriod) {
+      const el = document.getElementById("cardReading");
+      const isSoyul = d.id === "D01";
+      const engBookVal = getReadingLog(d.id, "eng_book").replace(/"/g, "&quot;");
+      const korBookVal = getReadingLog(d.id, "kor_book").replace(/"/g, "&quot;");
+
+      el.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-2xl bg-teal-100 text-xl flex items-center justify-center">📚</span>
+            <div>
+              <p class="text-[11px] font-bold text-teal-600">READING LOG</p>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">독서 (영어 + 한국어)</h3>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">매일 기록</span>
+        </div>
+
+        <div class="space-y-3">
+          <div class="space-y-2">
+            <p class="text-xs font-extrabold text-teal-900">🇺🇸 영어 독서</p>
+            ${isSoyul
+              ? `${renderCheckItem("순수 영어독서 <b>40분</b> 완료하기", "read_eng_40", "emerald")}
+                 <input type="text" value="${engBookVal}" oninput="saveReadingLog('${d.id}','eng_book',this.value)"
+                   placeholder="오늘 읽은 영어책 제목을 적어두세요 (자동 저장)"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-teal-200 bg-teal-50/40 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" />`
+              : `${renderCheckItem(
+                    isKiriariPeriod
+                      ? "<b>오전 9:00~10:00 키리아리 참여</b> (= 순수 영어독서 40분 완료! 중복 배정 금지)"
+                      : "오전 9:00~10:00 키리아리 참여 (= 순수 영어독서 40분 완료, 1/11~2/16 진행)",
+                    "read_kiriari", "emerald")}
+                 <p class="text-[11px] text-slate-500 pl-1">※ 1/11(월)~2/16(화) 기간에는 08:50 대기실 입장 · 별도 영어독서 40분 중복 배정 없음</p>`
+            }
+          </div>
+
+          <div class="pt-3 border-t border-stone-100 space-y-2">
+            <p class="text-xs font-extrabold text-teal-900">🇰🇷 한국어 자유 독서 (세 딸 공통)</p>
+            ${renderCheckItem("오늘 한국어 자유 독서 완료하기", "read_kor", "emerald")}
+            <input type="text" value="${korBookVal}" oninput="saveReadingLog('${d.id}','kor_book',this.value)"
+              placeholder="책 제목 / 읽은 쪽수 한 줄 기록 (예: 해리포터 1권 p.45~80)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" />
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. 채점용 답지 모달 (3일치 묶음 기본 / 1일치 / 예문 토글 / 오답 필터)
+    // =========================================================================
+    const modalState = {
+      stage: "Stage 4",
+      mode: "3day", // "3day" | "1day"
+      blockIdx: 0,  // 0..9 for 3day (Day 1~3..28~30), 0..29 for 1day
+      showSentences: false,
+      starOnly: false
+    };
+
+    function openAnswerModal(stage, targetDay = 1) {
+      modalState.stage = BUILTIN_VOCA[stage] ? stage : "Stage 4";
+      modalState.mode = "3day";
+      const d = Math.min(30, Math.max(1, Number(targetDay) || 1));
+      modalState.blockIdx = Math.floor((d - 1) / 3);
+      modalState.starOnly = false;
+      renderAnswerModalHeader();
+      renderAnswerModalBody();
+      document.getElementById("answerModal").classList.remove("hidden");
+    }
+
+    function closeAnswerModal() {
+      document.getElementById("answerModal").classList.add("hidden");
+    }
+
+    function switchModalStage(stage) {
+      modalState.stage = stage;
+      modalState.blockIdx = 0;
+      renderAnswerModalHeader();
+      renderAnswerModalBody();
+    }
+
+    function toggleModalMode() {
+      if (modalState.mode === "3day") {
+        const firstDay = modalState.blockIdx * 3 + 1;
+        modalState.mode = "1day";
+        modalState.blockIdx = firstDay - 1;
+      } else {
+        const curDay = modalState.blockIdx + 1;
+        modalState.mode = "3day";
+        modalState.blockIdx = Math.floor((curDay - 1) / 3);
+      }
+      renderAnswerModalHeader();
+      renderAnswerModalBody();
+    }
+
+    function toggleModalSentences() {
+      modalState.showSentences = !modalState.showSentences;
+      renderAnswerModalHeader();
+      renderAnswerModalBody();
+    }
+
+    function toggleModalStarFilter() {
+      modalState.starOnly = !modalState.starOnly;
+      renderAnswerModalHeader();
+      renderAnswerModalBody();
+    }
+
+    function selectModalBlock(idx) {
+      modalState.blockIdx = idx;
+      renderAnswerModalHeader();
+      renderAnswerModalBody();
+    }
+
+    function renderAnswerModalHeader() {
+      document.querySelectorAll(".modal-stage-btn").forEach(btn => {
+        const active = btn.getAttribute("data-stage") === modalState.stage;
+        btn.className = "modal-stage-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition " +
+          (active ? "bg-slate-900 text-white shadow-sm" : "bg-white border border-amber-200 text-slate-700 hover:bg-amber-100");
+      });
+
+      document.getElementById("modalModeBtn").textContent = modalState.mode === "3day" ? "3일치 묶음 보기" : "1일치 보기";
+      const sBtn = document.getElementById("modalSentBtn");
+      sBtn.textContent = modalState.showSentences ? "예문 보기 ON" : "예문 보기 OFF";
+      sBtn.className = "px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition " +
+        (modalState.showSentences ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-stone-300 text-slate-700 hover:bg-stone-100");
+
+      const fBtn = document.getElementById("modalStarFilterBtn");
+      fBtn.className = "px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition " +
+        (modalState.starOnly ? "bg-amber-500 border-amber-500 text-white" : "bg-white border-stone-300 text-slate-700 hover:bg-stone-100");
+
+      const pillsWrap = document.getElementById("modalBlockPills");
+      pillsWrap.innerHTML = "";
+      if (modalState.mode === "3day") {
+        for (let i = 0; i < 10; i++) {
+          const s = i * 3 + 1;
+          const e = s + 2;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = `Day ${s}~${e}`;
+          btn.className = "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 transition " +
+            (modalState.blockIdx === i ? "bg-amber-500 text-white shadow-sm" : "bg-white border border-amber-200 text-amber-900 hover:bg-amber-100");
+          btn.onclick = () => selectModalBlock(i);
+          pillsWrap.appendChild(btn);
+        }
+      } else {
+        for (let i = 0; i < 30; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = `D${i+1}`;
+          btn.className = "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 transition " +
+            (modalState.blockIdx === i ? "bg-amber-500 text-white shadow-sm" : "bg-white border border-amber-200 text-amber-900 hover:bg-amber-100");
+          btn.onclick = () => selectModalBlock(i);
+          pillsWrap.appendChild(btn);
+        }
+      }
+    }
+
+    function getDaysInSelection() {
+      if (modalState.starOnly) return Array.from({ length: 30 }, (_, i) => i + 1);
+      if (modalState.mode === "3day") {
+        const s = modalState.blockIdx * 3 + 1;
+        return [s, s + 1, s + 2];
+      }
+      return [modalState.blockIdx + 1];
+    }
+
+    function getMergedWords(stage, daysList) {
+      const builtin = (BUILTIN_VOCA[stage]?.words || []).filter(w => daysList.includes(Number(w.day)));
+      const fromSheet = sheetAnswerRows
+        .filter(r => (r.stage || "").trim() === stage && daysList.includes(Number(r.day)))
+        .map(r => ({ no: Number(r.no), day: Number(r.day), word: r.word, meaning: r.meaning }));
+      if (fromSheet.length > 0) {
+        const map = new Map();
+        builtin.forEach(w => map.set(Number(w.no), w));
+        fromSheet.forEach(w => map.set(Number(w.no), w));
+        return { words: Array.from(map.values()).sort((a,b) => a.no - b.no), source: "구글 시트 + 내장 DB" };
+      }
+      return { words: [...builtin].sort((a,b) => a.no - b.no), source: "내장 원천 DB" };
+    }
+
+    function renderAnswerModalBody() {
+      const stage = modalState.stage;
+      const daughterId = activeUser ? activeUser.id : "HOME";
+      const days = getDaysInSelection();
+      const rangeText = modalState.starOnly
+        ? "전체 ★ 오답 모아보기"
+        : (modalState.mode === "3day" ? `Day ${days[0]}~${days[2]}` : `Day ${days[0]}`);
+      document.getElementById("modalTitle").textContent = `${activeUser ? activeUser.name + " · " : ""}${stage} · ${rangeText}`;
+
+      const { words, source } = getMergedWords(stage, days);
+      const stars = getStarSet(daughterId, stage);
+      const filtered = modalState.starOnly ? words.filter(w => stars.has(Number(w.no))) : words;
+
+      document.getElementById("modalCountInfo").textContent = `총 ${filtered.length}단어 (★ ${stars.size}개)`;
+      document.getElementById("modalSourceTag").textContent = `출처: ${source}`;
+      document.getElementById("stage4Note").classList.toggle("hidden", stage !== "Stage 4");
+
+      // 예문 영역
+      const sentWrap = document.getElementById("modalSentencesWrap");
+      const sentList = document.getElementById("modalSentencesList");
+      if (modalState.showSentences && !modalState.starOnly) {
+        const sents = (BUILTIN_VOCA[stage]?.sentences || []).filter(s => days.includes(Number(s.day)));
+        sentWrap.classList.remove("hidden");
+        sentList.innerHTML = sents.map(s => `
+          <div class="bg-blue-50/70 border border-blue-100 rounded-xl px-3 py-2 text-xs">
+            <span class="inline-block text-[10px] font-extrabold text-blue-700 bg-white px-1.5 py-0.5 rounded mr-1.5">D${s.day}</span>
+            <span class="font-bold text-slate-900">${s.en}</span>
+            <span class="block text-slate-600 mt-0.5">${s.ko}</span>
+          </div>
+        `).join("") || `<p class="text-xs text-slate-400">해당 범위의 예문이 없습니다.</p>`;
+      } else {
+        sentWrap.classList.add("hidden");
+      }
+
+      const tbody = document.getElementById("answerTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-10 px-4 text-center text-xs sm:text-sm text-slate-500">
+              ${modalState.starOnly
+                ? "아직 ★ 표시한 오답 단어가 없어요!<br/>틀린 단어 왼쪽의 <b>☆</b> 버튼을 눌러두면 여기에 모여요."
+                : "표시할 단어가 없습니다."}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const isStar = stars.has(Number(item.no));
+        return `
+          <tr class="${isStar ? 'bg-amber-50/70' : 'hover:bg-stone-50'}">
+            <td class="py-2 px-2 text-center">
+              <button type="button" onclick="toggleStar('${daughterId}','${stage}',${item.no})"
+                class="text-base leading-none ${isStar ? 'text-amber-500' : 'text-stone-300 hover:text-amber-400'}">
+                ${isStar ? '★' : '☆'}
+              </button>
+            </td>
+            <td class="py-2 px-2 text-center text-[11px] font-bold text-slate-500 whitespace-nowrap">D${item.day} · ${item.no}</td>
+            <td class="py-2 px-3 font-extrabold text-slate-900 break-words">${item.word}</td>
+            <td class="py-2 px-3 text-slate-700 leading-snug">${item.meaning}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
